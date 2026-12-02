@@ -179,7 +179,7 @@ func TestNormalizeAcquireRequiresExactShapes(t *testing.T) {
 		}
 	}
 	actualLease, actualDecision, err = service.normalizeAcquire(context.Background(), request, Lease{}, Decision{}, CanceledOutcome())
-	if actualLease != (Lease{}) || actualDecision.Reason != ReasonCanceled || err.Error() != "rate limit canceled" || !errors.Is(err, ErrCanceled) || errors.Is(err, ErrOutcomeUnknown) {
+	if actualLease != (Lease{}) || actualDecision.Reason != ReasonCanceled || !errors.Is(err, ErrCanceled) || err.Error() != "rate limit canceled" || errors.Is(err, ErrOutcomeUnknown) { //nolint:nilaway // err.Error() runs only after errors.Is matched a sentinel, so err is non-nil.
 		t.Fatalf("declared cancellation = %+v, %+v, %v", actualLease, actualDecision, err)
 	}
 	rejected := Decision{Limit: request.Request.Policy.Limit(), Remaining: 0, Reset: request.Request.Now.Add(time.Second), Reason: ReasonLimited}
@@ -368,7 +368,7 @@ func TestValidateBatchEnforcesExactSizeBounds(t *testing.T) {
 		t.Fatalf("maximum batch size error = %v", err)
 	}
 	for _, size := range []int{0, MaxBatchSize + 1} {
-		if err := validateBatch(BatchRequest{Requests: make([]Request, size), Atomicity: AtomicityPerItem}); !errors.Is(err, ErrInvalidRequest) || !strings.Contains(err.Error(), "batch size") {
+		if err := validateBatch(BatchRequest{Requests: make([]Request, size), Atomicity: AtomicityPerItem}); !errors.Is(err, ErrInvalidRequest) || !strings.Contains(err.Error(), "batch size") { //nolint:nilaway // err.Error() runs only after errors.Is matched a sentinel, so err is non-nil.
 			t.Fatalf("batch size %d error = %v", size, err)
 		}
 	}

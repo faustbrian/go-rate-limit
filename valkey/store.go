@@ -96,7 +96,7 @@ func (store *Store) Admit(ctx context.Context, request ratelimit.Request) (ratel
 
 func (store *Store) key(request ratelimit.Request) string {
 	digest := sha256.Sum256([]byte(request.Policy.ID() + "\x00" + request.Key.String()))
-	return store.options.Prefix + ":{" + hex.EncodeToString(digest[:]) + "}"
+	return store.options.Prefix + ":{" + hex.EncodeToString(digest[:]) + "}" //nolint:nilaway // strict callers reject a nil store in strictReady, and the legacy Admit and Acquire dereference store before calling key.
 }
 
 func (store *Store) args(request ratelimit.Request) []string {

@@ -452,7 +452,7 @@ func TestStrictBatchPreservesAttemptedIndexesAndStructuredFailures(t *testing.T)
 		t.Fatalf("aggregate = %#v / %v", items, aggregate)
 	}
 	items[0] = nil
-	if aggregate.Items()[0] == nil {
+	if copied := aggregate.Items(); len(copied) != 1 || copied[0] == nil {
 		t.Fatal("Items returned mutable storage")
 	}
 }

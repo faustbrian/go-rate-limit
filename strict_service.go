@@ -65,7 +65,7 @@ func NewStrictService(backend StrictBackend, observers ...Observer) (*StrictServ
 	if len(filtered) > MaxObservers {
 		return nil, fmt.Errorf("%w: at most %d observers are allowed", ErrInvalidPolicy, MaxObservers)
 	}
-	name := backend.Name()
+	name := backend.Name() //nolint:nilaway // isNilInterface rejected a nil backend above.
 	if !validBackendName(name) {
 		return nil, fmt.Errorf("%w: backend name must be 1 to 64 lowercase ASCII bytes using letters, digits, and single hyphens", ErrInvalidPolicy)
 	}
@@ -167,7 +167,7 @@ func (service *StrictService) normalizeAdmit(ctx context.Context, request Reques
 }
 
 func (service *StrictService) unknownDecision(ctx context.Context, request Request) (Decision, error) {
-	return service.stampDecision(strictDenied(request, ReasonOutcomeUnknown), request), UnknownOutcome(ctx.Err())
+	return service.stampDecision(strictDenied(request, ReasonOutcomeUnknown), request), UnknownOutcome(ctx.Err()) //nolint:nilaway // its callers, normalizeAdmit from admit and normalizeAcquire from Acquire, run after isNilInterface rejected a nil ctx.
 }
 
 func reconstructUnknown(outcome *strictOutcomeError) error {
@@ -272,7 +272,7 @@ func applicableCategory(category error, method strictMethod) bool {
 }
 
 func strictCallerContext(ctx context.Context) error {
-	switch ctx.Err() {
+	switch ctx.Err() { //nolint:nilaway // every caller (admit, Acquire, Release, Batch, AdmitAtomicBatch) rejected a nil ctx with isNilInterface first.
 	case context.Canceled:
 		return CanceledOutcome()
 	case context.DeadlineExceeded:

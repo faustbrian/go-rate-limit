@@ -288,13 +288,13 @@ func TestQueueMiddlewareCallbackLifecycle(t *testing.T) {
 		},
 		Now: func() time.Time { order = append(order, "now"); return time.Unix(100, 0) },
 	})
-	handler, _ := middleware.Wrap(HandlerFunc(func(received context.Context, got Message) error {
+	handler := succeeded[Handler](t)(middleware.Wrap(HandlerFunc(func(received context.Context, got Message) error {
 		if received != ctx || got != message {
 			t.Fatal("downstream arguments changed")
 		}
 		order = append(order, "handler")
 		return nil
-	}))
+	})))
 	if err := handler.Handle(ctx, message); err != nil {
 		t.Fatal(err)
 	}
@@ -331,7 +331,7 @@ func TestQueueMiddlewareCallbackLifecycle(t *testing.T) {
 		}()
 		_ = panickingHandler.Handle(context.Background(), message)
 	}()
-	panickingDownstream, _ := middleware.Wrap(HandlerFunc(func(context.Context, Message) error { panic("handler panic") }))
+	panickingDownstream := succeeded[Handler](t)(middleware.Wrap(HandlerFunc(func(context.Context, Message) error { panic("handler panic") })))
 	func() {
 		defer func() {
 			if recover() != "handler panic" {
@@ -471,5 +471,17 @@ func TestQueueHelpersAndTotals(t *testing.T) {
 	var absent *Deferred
 	if absent.Error() != "rate-limited queue admission deferred" || absent.Unwrap() != ratelimit.ErrRejected { //nolint:errorlint // Nil unwrap must return the exact stable sentinel.
 		t.Fatal("nil deferred")
+	}
+}
+
+// succeeded fails the test when a constructor returns an error.
+func succeeded[T any](t testing.TB) func(T, error) T {
+	t.Helper()
+	return func(value T, err error) T {
+		t.Helper()
+		if err != nil {
+			t.Fatalf("unexpected error = %v", err)
+		}
+		return value
 	}
 }

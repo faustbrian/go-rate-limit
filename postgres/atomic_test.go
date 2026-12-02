@@ -53,6 +53,11 @@ func TestAtomicPreDispatchAndReceiptCorruption(t *testing.T) {
 			r.Decisions[0].Allowed = false
 			r.Decisions[0].Reason = ratelimit.ReasonAtomicRejected
 		}},
+		{"unexpected-rejection-reason", func(r *ratelimit.AtomicBatchDecision) {
+			r.Allowed = false
+			r.Decisions[0].Allowed = false
+			r.Decisions[0].Reason = ratelimit.ReasonAllowed
+		}},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			r := good

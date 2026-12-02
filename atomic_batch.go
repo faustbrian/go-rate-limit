@@ -169,7 +169,7 @@ func (s *StrictService) AdmitAtomicBatch(ctx context.Context, r AtomicBatchReque
 			return AtomicBatchDecision{CommandID: r.CommandID}, rawErr
 		}
 	}
-	return AtomicBatchDecision{CommandID: r.CommandID}, UnknownOutcome(ctx.Err())
+	return AtomicBatchDecision{CommandID: r.CommandID}, UnknownOutcome(ctx.Err()) //nolint:nilaway // isNilInterface rejected a nil ctx at the top of AdmitAtomicBatch.
 }
 
 // Format redacts bucket keys and command correlation for every verb.

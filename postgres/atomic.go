@@ -59,7 +59,7 @@ func (store *Store) AdmitAtomicStrict(ctx context.Context, request ratelimit.Ato
 	request.Requests = append([]ratelimit.Request(nil), request.Requests...)
 	callCtx, cancel := context.WithTimeout(ctx, store.options.Timeout)
 	defer cancel()
-	return native.admitAtomic(callCtx, request, store.rollbackTimeout)
+	return native.admitAtomic(callCtx, request, store.rollbackTimeout) //nolint:nilaway // strictReady rejected a nil or uninitialized store at the top of this method.
 }
 
 type atomicIntentEntry struct {
@@ -205,7 +205,7 @@ func (executor *nativeExecutor) admitAtomic(ctx context.Context, request ratelim
 		resultErr = ratelimit.ErrRejected
 	} else {
 		for i, key := range keys {
-			effective := time.UnixMicro(states[i].ObservedMicros).UTC()
+			effective := time.UnixMicro(states[i].ObservedMicros).UTC() //nolint:nilaway // the loop above replaced every states[i] with a non-nil mutateState result or returned.
 			if err := tx.exec(ctx, upsertStateSQL, key[:], encodeState(states[i]), effective.Add(postgresAdmissionTTL(request.Requests[i].Policy)), effective); err != nil {
 				return ratelimit.AtomicBatchDecision{}, postgresPrecommitCategory(ctx, err)
 			}
@@ -270,6 +270,9 @@ func decodeAtomicReceipt(encoded []byte, request ratelimit.AtomicBatchRequest) (
 				if d.Remaining < r.Cost || d.RetryAfter != 0 {
 					return ratelimit.AtomicBatchDecision{}, ratelimit.ErrCorrupt
 				}
+			case ratelimit.ReasonAllowed, ratelimit.ReasonFailOpen, ratelimit.ReasonBackendUnavailable,
+				ratelimit.ReasonCanceled, ratelimit.ReasonDeadline, ratelimit.ReasonOutcomeUnknown:
+				fallthrough
 			default:
 				return ratelimit.AtomicBatchDecision{}, ratelimit.ErrCorrupt
 			}

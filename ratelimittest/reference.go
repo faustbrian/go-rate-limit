@@ -126,9 +126,9 @@ func (reference *Reference) admitLocked(request ratelimit.Request, strict bool) 
 		return referenceFixed(current, request)
 	case ratelimit.SlidingWindow:
 		return referenceSliding(current, request)
-	default:
-		return ratelimit.Decision{}, ratelimit.ErrUnsupported
+	case ratelimit.Concurrency:
 	}
+	return ratelimit.Decision{}, ratelimit.ErrUnsupported
 }
 
 // Acquire obtains a deterministic weighted reference lease.

@@ -93,7 +93,7 @@ func TestNewAndMiddlewareOutcomes(t *testing.T) {
 	if handler, err := defaultMiddleware.Wrap(nil); handler != nil || !errors.Is(err, ratelimit.ErrInvalidPolicy) {
 		t.Fatalf("nil handler=%v,%v", handler, err)
 	}
-	defaultHandler, _ := defaultMiddleware.Wrap(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {}))
+	defaultHandler := succeeded[http.Handler](t)(defaultMiddleware.Wrap(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {})))
 	badPeer := httptest.NewRequestWithContext(context.Background(), http.MethodGet, "/", nil)
 	badPeer.RemoteAddr = "bad"
 	badResponse := httptest.NewRecorder()
@@ -248,7 +248,7 @@ func TestMiddlewareCallbackLifecycle(t *testing.T) {
 		},
 		Now: func() time.Time { order = append(order, "now"); return time.Unix(100, 0) },
 	})
-	handler, _ := middleware.Wrap(http.HandlerFunc(func(http.ResponseWriter, *http.Request) { order = append(order, "handler") }))
+	handler := succeeded[http.Handler](t)(middleware.Wrap(http.HandlerFunc(func(http.ResponseWriter, *http.Request) { order = append(order, "handler") })))
 	handler.ServeHTTP(httptest.NewRecorder(), request)
 	if strings.Join(order, ",") != "key,cost,now,handler" {
 		t.Fatalf("order=%v", order)
@@ -257,7 +257,7 @@ func TestMiddlewareCallbackLifecycle(t *testing.T) {
 	blocked := make(chan struct{})
 	entered := make(chan struct{})
 	blocking, _ := New(Options{Service: service, Policy: policy, Key: func(*http.Request) (ratelimit.Key, error) { close(entered); <-blocked; return key, nil }})
-	blockingHandler, _ := blocking.Wrap(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {}))
+	blockingHandler := succeeded[http.Handler](t)(blocking.Wrap(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {})))
 	done := make(chan struct{})
 	go func() { blockingHandler.ServeHTTP(httptest.NewRecorder(), request); close(done) }()
 	<-entered
@@ -270,7 +270,7 @@ func TestMiddlewareCallbackLifecycle(t *testing.T) {
 	<-done
 
 	panicking, _ := New(Options{Service: service, Policy: policy, Key: func(*http.Request) (ratelimit.Key, error) { panic("key panic") }})
-	panickingHandler, _ := panicking.Wrap(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {}))
+	panickingHandler := succeeded[http.Handler](t)(panicking.Wrap(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {})))
 	func() {
 		defer func() {
 			if recover() != "key panic" {
@@ -279,7 +279,7 @@ func TestMiddlewareCallbackLifecycle(t *testing.T) {
 		}()
 		panickingHandler.ServeHTTP(httptest.NewRecorder(), request)
 	}()
-	panickingDownstream, _ := middleware.Wrap(http.HandlerFunc(func(http.ResponseWriter, *http.Request) { panic("handler panic") }))
+	panickingDownstream := succeeded[http.Handler](t)(middleware.Wrap(http.HandlerFunc(func(http.ResponseWriter, *http.Request) { panic("handler panic") })))
 	func() {
 		defer func() {
 			if recover() != "handler panic" {
@@ -300,7 +300,7 @@ func TestMiddlewareCallbackLifecycle(t *testing.T) {
 	var keys atomic.Int64
 	var handled atomic.Int64
 	concurrent, _ := New(Options{Service: service, Policy: policy, Key: func(*http.Request) (ratelimit.Key, error) { keys.Add(1); return key, nil }})
-	concurrentHandler, _ := concurrent.Wrap(http.HandlerFunc(func(http.ResponseWriter, *http.Request) { handled.Add(1) }))
+	concurrentHandler := succeeded[http.Handler](t)(concurrent.Wrap(http.HandlerFunc(func(http.ResponseWriter, *http.Request) { handled.Add(1) })))
 	var group sync.WaitGroup
 	for range 16 {
 		group.Add(1)
@@ -453,5 +453,17 @@ func TestClientIPRetainsReleasedFirstForwardedHeaderValue(t *testing.T) {
 	request.Header["X-Forwarded-For"] = []string{"198.51.100.1", "203.0.113.2"}
 	if address, err := extractor.ClientIP(request); err != nil || address.String() != "198.51.100.1" {
 		t.Fatalf("ClientIP(multiple lines) = %s, %v", address, err)
+	}
+}
+
+// succeeded fails the test when a constructor returns an error.
+func succeeded[T any](t testing.TB) func(T, error) T {
+	t.Helper()
+	return func(value T, err error) T {
+		t.Helper()
+		if err != nil {
+			t.Fatalf("unexpected error = %v", err)
+		}
+		return value
 	}
 }

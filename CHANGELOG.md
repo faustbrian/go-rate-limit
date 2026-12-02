@@ -3,6 +3,13 @@
 All notable changes follow Keep a Changelog. The project uses semantic
 versioning after v1.0.0.
 
+## Unreleased
+
+### Changed
+
+- Make enum switches list every value for the golib lint floor;
+  behavior is unchanged.
+
 ## 3.0.0 - 2026-10-23
 
 ### Changed

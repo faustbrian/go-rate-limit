@@ -219,7 +219,7 @@ func TestStrictLeaseCapabilityAndReleaseCategoryMatrix(t *testing.T) {
 	}
 	admissionLease := lease
 	admissionLease.Backend = "admission"
-	if err := admissionOnly.Release(context.Background(), admissionLease); !errors.Is(err, ratelimit.ErrUnsupported) || err.Error() != "rate limit operation unsupported: backend does not guarantee strict leases" {
+	if err := admissionOnly.Release(context.Background(), admissionLease); !errors.Is(err, ratelimit.ErrUnsupported) || err.Error() != "rate limit operation unsupported: backend does not guarantee strict leases" { //nolint:nilaway // err.Error() runs only after errors.Is matched a sentinel, so err is non-nil.
 		t.Fatalf("Release(admission only)=%v", err)
 	}
 	if len(observed) != 0 {

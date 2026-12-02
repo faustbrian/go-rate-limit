@@ -32,7 +32,7 @@ func (reference *Reference) AdmitStrict(ctx context.Context, request ratelimit.R
 		return ratelimit.Decision{}, referenceStrictError(ctx, err)
 	}
 	defer reference.mu.Unlock()
-	if err := ctx.Err(); err != nil {
+	if err := ctx.Err(); err != nil { //nolint:nilaway // nilInterface rejected a nil ctx at the top of this method.
 		return ratelimit.Decision{}, referenceStrictError(ctx, err)
 	}
 	effective := request.Now
@@ -72,7 +72,7 @@ func (reference *Reference) AcquireStrict(ctx context.Context, request ratelimit
 		return ratelimit.Lease{}, ratelimit.Decision{}, referenceStrictError(ctx, err)
 	}
 	defer reference.mu.Unlock()
-	if err := ctx.Err(); err != nil {
+	if err := ctx.Err(); err != nil { //nolint:nilaway // nilInterface rejected a nil ctx at the top of this method.
 		return ratelimit.Lease{}, ratelimit.Decision{}, referenceStrictError(ctx, err)
 	}
 	effective := request.Request.Now
@@ -121,7 +121,7 @@ func (reference *Reference) ReleaseStrict(ctx context.Context, lease ratelimit.L
 		return referenceStrictError(ctx, err)
 	}
 	defer reference.mu.Unlock()
-	if err := ctx.Err(); err != nil {
+	if err := ctx.Err(); err != nil { //nolint:nilaway // nilInterface rejected a nil ctx at the top of this method.
 		return referenceStrictError(ctx, err)
 	}
 	return reference.releaseLocked(lease)
@@ -135,6 +135,11 @@ func nilInterface(value any) bool {
 	switch current.Kind() {
 	case reflect.Chan, reflect.Func, reflect.Interface, reflect.Map, reflect.Pointer, reflect.Slice:
 		return current.IsNil()
+	case reflect.Invalid, reflect.Bool, reflect.Int, reflect.Int8, reflect.Int16, reflect.Int32, reflect.Int64,
+		reflect.Uint, reflect.Uint8, reflect.Uint16, reflect.Uint32, reflect.Uint64, reflect.Uintptr,
+		reflect.Float32, reflect.Float64, reflect.Complex64, reflect.Complex128, reflect.Array, reflect.String,
+		reflect.Struct, reflect.UnsafePointer:
+		fallthrough
 	default:
 		return false
 	}

@@ -113,7 +113,7 @@ func (service *StrictService) Release(ctx context.Context, lease Lease) error {
 	if declaration == declarationSafe && applicableCategory(category, strictMethodRelease) {
 		return rawErr
 	}
-	return UnknownOutcome(ctx.Err())
+	return UnknownOutcome(ctx.Err()) //nolint:nilaway // isNilInterface rejected a nil ctx at the top of Release.
 }
 
 func validateStrictLease(lease Lease) error {

@@ -33,7 +33,7 @@ func TestStrictValkeyRejectsAuthorityRelativeInvalidTimesAsUnknown(t *testing.T)
 			request := valkeyRequest(t)
 			request.Now = time.Unix(300, 0)
 			staleReset := test.effective.Add(-time.Microsecond).UnixMicro()
-			store, _ := newStore(&fakeExecutor{reply: []string{"1", "7", "10", fmt.Sprint(staleReset), "0", "allowed", fmt.Sprint(test.effective.UnixMicro())}}, Options{Prefix: "strict", Timeout: time.Second, Clock: test.clock})
+			store := succeeded[*Store](t)(newStore(&fakeExecutor{reply: []string{"1", "7", "10", fmt.Sprint(staleReset), "0", "allowed", fmt.Sprint(test.effective.UnixMicro())}}, Options{Prefix: "strict", Timeout: time.Second, Clock: test.clock}))
 			if decision, err := store.AdmitStrict(context.Background(), request); decision != (ratelimit.Decision{}) || !errors.Is(err, ratelimit.ErrOutcomeUnknown) {
 				t.Fatalf("stale admit = %+v, %v", decision, err)
 			}
@@ -42,7 +42,7 @@ func TestStrictValkeyRejectsAuthorityRelativeInvalidTimesAsUnknown(t *testing.T)
 			leaseRequest.Request.Now = time.Unix(300, 0)
 			nonfuture := test.effective.UnixMicro()
 			executor := &fullExecutor{acquireReply: []string{"1", "0", "1", fmt.Sprint(nonfuture), "0", "allowed", fmt.Sprint(nonfuture), fmt.Sprint(nonfuture)}}
-			store, _ = newStore(executor, Options{Prefix: "strict", Timeout: time.Second, Clock: test.clock})
+			store = succeeded[*Store](t)(newStore(executor, Options{Prefix: "strict", Timeout: time.Second, Clock: test.clock}))
 			if lease, decision, err := store.AcquireStrict(context.Background(), leaseRequest); lease != (ratelimit.Lease{}) || decision != (ratelimit.Decision{}) || !errors.Is(err, ratelimit.ErrOutcomeUnknown) {
 				t.Fatalf("nonfuture acquire = %+v, %+v, %v", lease, decision, err)
 			}
@@ -66,7 +66,7 @@ func TestStrictValkeyServerClockAcceptsResultsBeforeCallerTime(t *testing.T) {
 		{name: "rejected", reply: []string{"0", "0", "10", fmt.Sprint(reset.UnixMicro()), "100000000", "limited", fmt.Sprint(serverNow.UnixMicro())}, err: ratelimit.ErrRejected},
 	} {
 		t.Run(test.name, func(t *testing.T) {
-			store, _ := newStore(&fakeExecutor{reply: test.reply}, Options{Prefix: "strict", Timeout: time.Second, Clock: ServerClock})
+			store := succeeded[*Store](t)(newStore(&fakeExecutor{reply: test.reply}, Options{Prefix: "strict", Timeout: time.Second, Clock: ServerClock}))
 			observed := make(chan ratelimit.Observation, 1)
 			service, err := ratelimit.NewStrictService(store, ratelimit.ObserveFunc(func(observation ratelimit.Observation) { observed <- observation }))
 			if err != nil {
@@ -86,7 +86,7 @@ func TestStrictValkeyServerClockAcceptsResultsBeforeCallerTime(t *testing.T) {
 	leaseRequest := edgeLeaseRequest(t)
 	leaseRequest.Request.Now = callerNow
 	executor := &fullExecutor{acquireReply: []string{"1", "1", "2", fmt.Sprint(reset.UnixMicro()), "0", "allowed", fmt.Sprint(reset.UnixMicro()), fmt.Sprint(serverNow.UnixMicro())}}
-	store, _ := newStore(executor, Options{Prefix: "strict", Timeout: time.Second, Clock: ServerClock})
+	store := succeeded[*Store](t)(newStore(executor, Options{Prefix: "strict", Timeout: time.Second, Clock: ServerClock}))
 	observed := make(chan ratelimit.Observation, 1)
 	service, _ := ratelimit.NewStrictService(store, ratelimit.ObserveFunc(func(observation ratelimit.Observation) { observed <- observation }))
 	lease, decision, err := service.Acquire(context.Background(), leaseRequest)
@@ -151,7 +151,7 @@ func TestStrictValkeyConstructionAndValidation(t *testing.T) {
 	if err := absent.CheckStrict(context.Background()); !errors.Is(err, ratelimit.ErrInvalidPolicy) {
 		t.Fatalf("nil check=%v", err)
 	}
-	store, _ := newStore(&fakeExecutor{}, options)
+	store := succeeded[*Store](t)(newStore(&fakeExecutor{}, options))
 	if _, err := store.AdmitStrict(nilCtx, ratelimit.Request{}); !errors.Is(err, ratelimit.ErrInvalidRequest) {
 		t.Fatalf("nil context=%v", err)
 	}
@@ -176,7 +176,7 @@ func TestStrictValkeyConstructionAndValidation(t *testing.T) {
 
 func TestStrictValkeyKnownRepliesAndLeaseLifecycle(t *testing.T) {
 	admitExecutor := &fakeExecutor{reply: []string{"1", "7", "10", "11000000", "0", "allowed", "10000000"}}
-	store, _ := newStore(admitExecutor, Options{Prefix: "strict", Timeout: time.Second})
+	store := succeeded[*Store](t)(newStore(admitExecutor, Options{Prefix: "strict", Timeout: time.Second}))
 	decision, err := store.AdmitStrict(context.Background(), valkeyRequest(t))
 	if err != nil || !decision.Allowed {
 		t.Fatalf("admit=%+v,%v", decision, err)
@@ -187,7 +187,7 @@ func TestStrictValkeyKnownRepliesAndLeaseLifecycle(t *testing.T) {
 	}
 	request := edgeLeaseRequest(t)
 	executor := &fullExecutor{acquireReply: []string{"1", "0", "1", "101000000", "0", "allowed", "101000000", "100000000"}, releaseReply: []string{"ok"}}
-	store, _ = newStore(executor, Options{Prefix: "strict", Timeout: time.Second})
+	store = succeeded[*Store](t)(newStore(executor, Options{Prefix: "strict", Timeout: time.Second}))
 	lease, decision, err := store.AcquireStrict(context.Background(), request)
 	if err != nil || !decision.Allowed {
 		t.Fatalf("acquire=%+v,%+v,%v", lease, decision, err)
@@ -224,7 +224,7 @@ func TestStrictValkeyCheck(t *testing.T) {
 	native := &nativeExecutor{info: func(context.Context) (string, error) { return "valkey_version:9.0.0", nil }, config: func(context.Context) (map[string]string, error) {
 		return map[string]string{"maxmemory-policy": "noeviction"}, nil
 	}}
-	store, _ := newStore(native, Options{Prefix: "strict", Timeout: time.Second})
+	store := succeeded[*Store](t)(newStore(native, Options{Prefix: "strict", Timeout: time.Second}))
 	if err := store.CheckStrict(context.Background()); err != nil {
 		t.Fatalf("check=%v", err)
 	}

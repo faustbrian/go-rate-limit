@@ -67,7 +67,7 @@ func (store *Store) AdmitStrict(ctx context.Context, request ratelimit.Request) 
 	args := store.args(request)
 	args[10] = strconv.FormatInt(valkeyStateTTL(request.Policy.Period()).Milliseconds(), 10)
 	args = append(args, "strict")
-	reply, err := store.executor.exec(callCtx, []string{store.key(request)}, args)
+	reply, err := store.executor.exec(callCtx, []string{store.key(request)}, args) //nolint:nilaway // strictReady rejected a nil or uninitialized store at the top of this method.
 	if err != nil {
 		return ratelimit.Decision{}, ratelimit.UnknownOutcome(callCtx.Err())
 	}
@@ -131,7 +131,7 @@ func (store *Store) ReleaseStrict(ctx context.Context, lease ratelimit.Lease) er
 	defer cancel()
 	digest := sha256.Sum256([]byte(lease.ID))
 	requestKey := sha256.Sum256([]byte(lease.PolicyID + "\x00" + lease.Key.String()))
-	key := store.options.Prefix + ":{" + hex.EncodeToString(requestKey[:]) + "}"
+	key := store.options.Prefix + ":{" + hex.EncodeToString(requestKey[:]) + "}" //nolint:nilaway // strictReady rejected a nil or uninitialized store at the top of this method.
 	reply, err := executor.release(callCtx, []string{key}, []string{
 		"1", lease.PolicyID, hex.EncodeToString(digest[:]),
 		strconv.FormatUint(lease.Cost, 10), strconv.FormatInt(lease.ExpiresAt.UnixMicro(), 10), "strict",
@@ -164,7 +164,7 @@ func (store *Store) CheckStrict(ctx context.Context) error {
 	if err := strictContext(ctx); err != nil {
 		return err
 	}
-	native, ok := store.executor.(*nativeExecutor)
+	native, ok := store.executor.(*nativeExecutor) //nolint:nilaway // strictReady rejected a nil or uninitialized store at the top of this method.
 	if !ok {
 		return ratelimit.ErrUnsupported
 	}
@@ -229,7 +229,7 @@ func strictContext(ctx context.Context) error {
 	if ctx.Err() == context.Canceled {
 		return ratelimit.CanceledOutcome()
 	}
-	if ctx.Err() == context.DeadlineExceeded {
+	if ctx.Err() == context.DeadlineExceeded { //nolint:nilaway // every caller runs after strictReady rejected a nil ctx.
 		return ratelimit.DeadlineOutcome()
 	}
 	return nil
@@ -324,6 +324,11 @@ func strictNil(value any) bool {
 	switch current.Kind() {
 	case reflect.Chan, reflect.Func, reflect.Interface, reflect.Map, reflect.Pointer, reflect.Slice:
 		return current.IsNil()
+	case reflect.Invalid, reflect.Bool, reflect.Int, reflect.Int8, reflect.Int16, reflect.Int32, reflect.Int64,
+		reflect.Uint, reflect.Uint8, reflect.Uint16, reflect.Uint32, reflect.Uint64, reflect.Uintptr,
+		reflect.Float32, reflect.Float64, reflect.Complex64, reflect.Complex128, reflect.Array, reflect.String,
+		reflect.Struct, reflect.UnsafePointer:
+		fallthrough
 	default:
 		return false
 	}

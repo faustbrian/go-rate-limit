@@ -178,7 +178,7 @@ func (executor *nativeExecutor) admit(ctx context.Context, key []byte, request r
 		ttl = postgresAdmissionTTL(request.Policy)
 		// Mutation clamps backwards client observations in its own request
 		// copy. Expiry must follow that persisted time, not the borrowed time.
-		effective = time.UnixMicro(next.ObservedMicros).UTC()
+		effective = time.UnixMicro(next.ObservedMicros).UTC() //nolint:nilaway // mutate* return a nil state only with ErrOverflow or ErrCorrupt, and the check above returned on those.
 	}
 	if err := tx.exec(ctx, upsertStateSQL, key, encoded, effective.Add(ttl), effective); err != nil {
 		return ratelimit.Decision{}, err

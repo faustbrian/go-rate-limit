@@ -534,7 +534,7 @@ func consume(current *persistedState, request ratelimit.Request, reset time.Time
 }
 
 func encodeState(state *persistedState) []byte {
-	wire := *state
+	wire := *state //nolint:nilaway // callers pass a mutate* result after returning on its only nil-state errors, or a state they already dereferenced.
 	if usesWindowMetadata(state.Algorithm) {
 		if state.PeriodMicros != 0 {
 			wire.Remainder = uint64(state.PeriodMicros) // #nosec G115 -- private metadata is positive from validated policy or strict bounded decoding; legacy zero is skipped.

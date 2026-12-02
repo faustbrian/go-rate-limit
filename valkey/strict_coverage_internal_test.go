@@ -246,7 +246,7 @@ func TestStrictValkeyOpenAndDispatchBoundaries(t *testing.T) {
 		t.Fatalf("open check failure = %+v, %v", opened, err)
 	}
 
-	admissionOnly, _ := newStore(&fakeExecutor{}, options)
+	admissionOnly := succeeded[*Store](t)(newStore(&fakeExecutor{}, options))
 	concurrency := edgeLeaseRequest(t).Request
 	if _, err := admissionOnly.AdmitStrict(context.Background(), concurrency); !errors.Is(err, ratelimit.ErrUnsupported) {
 		t.Fatalf("concurrency admit = %v", err)
@@ -254,7 +254,7 @@ func TestStrictValkeyOpenAndDispatchBoundaries(t *testing.T) {
 	if _, _, err := admissionOnly.AcquireStrict(context.Background(), edgeLeaseRequest(t)); !errors.Is(err, ratelimit.ErrUnsupported) {
 		t.Fatalf("unsupported acquire = %v", err)
 	}
-	full, _ := newStore(&fullExecutor{}, options)
+	full := succeeded[*Store](t)(newStore(&fullExecutor{}, options))
 	lease := ratelimit.Lease{ID: "lease", PolicyID: "policy", Key: concurrency.Key, Cost: 1, ExpiresAt: time.Unix(2, 0)}
 	for index, invalid := range []ratelimit.Lease{
 		{PolicyID: lease.PolicyID, Key: lease.Key, Cost: lease.Cost, ExpiresAt: lease.ExpiresAt},
@@ -395,5 +395,17 @@ func TestStrictValkeyReplyCategoriesAndCorruption(t *testing.T) {
 		if lease != (ratelimit.Lease{}) || decision != (ratelimit.Decision{}) || !errors.Is(err, test.want) || test.want != ratelimit.ErrOutcomeUnknown && errors.Is(err, ratelimit.ErrOutcomeUnknown) { //nolint:errorlint // Known reply categories must remain distinct from unknown.
 			t.Fatalf("decodeStrictLeaseReply(%q) = %+v, %+v, %v; want %v", test.reply, lease, decision, err, test.want)
 		}
+	}
+}
+
+// succeeded fails the test when a constructor returns an error.
+func succeeded[T any](t testing.TB) func(T, error) T {
+	t.Helper()
+	return func(value T, err error) T {
+		t.Helper()
+		if err != nil {
+			t.Fatalf("unexpected error = %v", err)
+		}
+		return value
 	}
 }

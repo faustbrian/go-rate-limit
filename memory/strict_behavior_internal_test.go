@@ -55,7 +55,7 @@ func TestStrictMemoryRejectsClampedEffectiveTimeOverflowBeforeMutation(t *testin
 		return result
 	}
 
-	admitStore, _ := New(Options{MaxKeys: 2, Shards: 1})
+	admitStore := succeeded[*Store](t)(New(Options{MaxKeys: 2, Shards: 1}))
 	admit := keyRequest
 	admit.Policy = policy("v1", ratelimit.TokenBucket, time.Microsecond)
 	admit.Now = time.UnixMicro(maximumExactMicros - 1)
@@ -71,7 +71,7 @@ func TestStrictMemoryRejectsClampedEffectiveTimeOverflowBeforeMutation(t *testin
 		t.Fatalf("clamped admit mutated state = %+v", current)
 	}
 
-	leaseStore, _ := New(Options{MaxKeys: 2, Shards: 1})
+	leaseStore := succeeded[*Store](t)(New(Options{MaxKeys: 2, Shards: 1}))
 	leaseRequest := internalLeaseRequest(t, "first", 1)
 	leaseRequest.Request.Policy = policy("v1", ratelimit.Concurrency, time.Microsecond)
 	leaseRequest.Request.Now = time.UnixMicro(maximumExactMicros - 1)
@@ -161,7 +161,7 @@ func (ctx *cancelAfterLockContext) Err() error {
 func (*cancelAfterLockContext) Value(any) any { return nil }
 
 func TestStrictMemoryCancellationAfterLockDoesNotMutate(t *testing.T) {
-	admitStore, _ := New(Options{MaxKeys: 2, Shards: 1})
+	admitStore := succeeded[*Store](t)(New(Options{MaxKeys: 2, Shards: 1}))
 	if decision, err := admitStore.AdmitStrict(&cancelAfterLockContext{}, internalRequest(t, ratelimit.TokenBucket, 1)); decision != (ratelimit.Decision{}) || !errors.Is(err, ratelimit.ErrCanceled) {
 		t.Fatalf("admit = %+v, %v", decision, err)
 	}
@@ -170,7 +170,7 @@ func TestStrictMemoryCancellationAfterLockDoesNotMutate(t *testing.T) {
 		t.Fatalf("admit keys=%d", admitStore.Len())
 	}
 
-	acquireStore, _ := New(Options{MaxKeys: 2, Shards: 1})
+	acquireStore := succeeded[*Store](t)(New(Options{MaxKeys: 2, Shards: 1}))
 	if lease, decision, err := acquireStore.AcquireStrict(&cancelAfterLockContext{}, internalLeaseRequest(t, "lease", 1)); lease != (ratelimit.Lease{}) || decision != (ratelimit.Decision{}) || !errors.Is(err, ratelimit.ErrCanceled) {
 		t.Fatalf("acquire = %+v, %+v, %v", lease, decision, err)
 	}
@@ -179,7 +179,7 @@ func TestStrictMemoryCancellationAfterLockDoesNotMutate(t *testing.T) {
 		t.Fatalf("acquire keys=%d", acquireStore.Len())
 	}
 
-	store, _ := New(Options{MaxKeys: 2, Shards: 1})
+	store := succeeded[*Store](t)(New(Options{MaxKeys: 2, Shards: 1}))
 	request := internalLeaseRequest(t, "owned", 1)
 	lease, _, err := store.AcquireStrict(context.Background(), request)
 	if err != nil {
@@ -210,7 +210,7 @@ func TestStrictMemoryValidationAndState(t *testing.T) {
 	if _, err := absent.AdmitStrict(context.Background(), ratelimit.Request{}); !errors.Is(err, ratelimit.ErrInvalidPolicy) {
 		t.Fatalf("nil admit=%v", err)
 	}
-	store, _ := New(Options{MaxKeys: 2, Shards: 1})
+	store := succeeded[*Store](t)(New(Options{MaxKeys: 2, Shards: 1}))
 	//lint:ignore SA1012 A nil context is the contract under test.
 	if _, err := store.AdmitStrict(nil, ratelimit.Request{}); //nolint:staticcheck // A nil context is the contract under test.
 	!errors.Is(err, ratelimit.ErrInvalidRequest) {
@@ -255,7 +255,7 @@ func TestStrictMemoryLeaseLifecycle(t *testing.T) {
 	if _, _, err := absent.AcquireStrict(context.Background(), request); !errors.Is(err, ratelimit.ErrInvalidPolicy) {
 		t.Fatalf("nil acquire=%v", err)
 	}
-	store, _ := New(Options{MaxKeys: 2, Shards: 1})
+	store := succeeded[*Store](t)(New(Options{MaxKeys: 2, Shards: 1}))
 	if _, _, err := store.AcquireStrict(nilCtx, request); !errors.Is(err, ratelimit.ErrInvalidRequest) {
 		t.Fatalf("nil context=%v", err)
 	}
@@ -330,7 +330,7 @@ func TestStrictMemoryLeaseLifecycle(t *testing.T) {
 }
 
 func TestStrictMemoryCapacityFailureReturnsWithoutTemporalPanic(t *testing.T) {
-	store, _ := New(Options{MaxKeys: 1, Shards: 1})
+	store := succeeded[*Store](t)(New(Options{MaxKeys: 1, Shards: 1}))
 	if _, _, err := store.AcquireStrict(context.Background(), internalLeaseRequest(t, "lease", 1)); err != nil {
 		t.Fatal(err)
 	}
@@ -355,7 +355,7 @@ func TestStrictMemoryCapacityFailureReturnsWithoutTemporalPanic(t *testing.T) {
 }
 
 func TestStrictMemoryLeaseLockWaitCancellation(t *testing.T) {
-	store, _ := New(Options{MaxKeys: 2, Shards: 1})
+	store := succeeded[*Store](t)(New(Options{MaxKeys: 2, Shards: 1}))
 	request := internalLeaseRequest(t, "lease", 1)
 	lease, _, err := store.AcquireStrict(context.Background(), request)
 	if err != nil {
@@ -400,4 +400,16 @@ func deadlineContext(t *testing.T) context.Context {
 	ctx, cancel := context.WithDeadline(context.Background(), time.Now().Add(-time.Second))
 	t.Cleanup(cancel)
 	return ctx
+}
+
+// succeeded fails the test when a constructor returns an error.
+func succeeded[T any](t testing.TB) func(T, error) T {
+	t.Helper()
+	return func(value T, err error) T {
+		t.Helper()
+		if err != nil {
+			t.Fatalf("unexpected error = %v", err)
+		}
+		return value
+	}
 }

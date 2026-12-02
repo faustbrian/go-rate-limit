@@ -79,7 +79,7 @@ func TestAtomicPostgresAdmission(t *testing.T) {
 	if decision, err := store.AdmitStrict(ctx, request.Requests[0]); err != nil || decision.Remaining != 0 {
 		t.Fatalf("untouched IP = %+v, %v", decision, err)
 	}
-	restarted, _ := NewStrict(pool, options)
+	restarted := succeeded[*Store](t)(NewStrict(pool, options))
 	for i := range request.Requests {
 		request.Requests[i].Now = request.Requests[i].Now.Add(10 * time.Hour)
 	}
@@ -176,7 +176,7 @@ func TestAtomicPostgresAdmission(t *testing.T) {
 	// Server authority overrides stale client Now once, and receipts retain it.
 	serverOptions := options
 	serverOptions.Clock = ServerClock
-	server, _ := NewStrict(pool, serverOptions)
+	server := succeeded[*Store](t)(NewStrict(pool, serverOptions))
 	serverRequest := ratelimit.AtomicBatchRequest{CommandID: "server", Requests: []ratelimit.Request{atomicIntegrationRequest(t, "server-a", 2)}}
 	before := time.Now().Add(-time.Second)
 	serverResult, err := server.AdmitAtomicStrict(ctx, serverRequest)
@@ -224,7 +224,7 @@ func TestAtomicPostgresAdmission(t *testing.T) {
 	if out, err := restarted.AdmitAtomicStrict(ctx, burst); !errors.Is(err, ratelimit.ErrRejected) || out.Decisions[0].Remaining != 2 || out.Decisions[0].RetryAfter != time.Hour {
 		t.Fatalf("burst before full refill = %+v, %v", out, err)
 	}
-	legacy, _ := New(pool, options.Options)
+	legacy := succeeded[*Store](t)(New(pool, options.Options))
 	for _, writer := range []struct {
 		name  string
 		admit func(context.Context, ratelimit.Request) (ratelimit.Decision, error)
@@ -307,4 +307,16 @@ func (tx atomicInsertFailureTransaction) exec(ctx context.Context, query string,
 		return errors.New("journal failure")
 	}
 	return tx.nativeTransaction.exec(ctx, query, args...)
+}
+
+// succeeded fails the test when a constructor returns an error.
+func succeeded[T any](t testing.TB) func(T, error) T {
+	t.Helper()
+	return func(value T, err error) T {
+		t.Helper()
+		if err != nil {
+			t.Fatalf("unexpected error = %v", err)
+		}
+		return value
+	}
 }

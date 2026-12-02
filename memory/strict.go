@@ -42,7 +42,7 @@ func (store *Store) AdmitStrict(ctx context.Context, request ratelimit.Request) 
 	default:
 		return ratelimit.Decision{}, strictError(ctx, err)
 	}
-	if err := ctx.Err(); err != nil {
+	if err := ctx.Err(); err != nil { //nolint:nilaway // nilInterface rejected a nil ctx at the top of this method.
 		return ratelimit.Decision{}, strictError(ctx, err)
 	}
 	effective := request.Now
@@ -93,7 +93,7 @@ func (store *Store) AcquireStrict(ctx context.Context, request ratelimit.LeaseRe
 	default:
 		return ratelimit.Lease{}, ratelimit.Decision{}, strictError(ctx, err)
 	}
-	if err := ctx.Err(); err != nil {
+	if err := ctx.Err(); err != nil { //nolint:nilaway // nilInterface rejected a nil ctx at the top of this method.
 		return ratelimit.Lease{}, ratelimit.Decision{}, strictError(ctx, err)
 	}
 	effective := request.Request.Now
@@ -147,7 +147,7 @@ func (store *Store) ReleaseStrict(ctx context.Context, lease ratelimit.Lease) er
 		return strictError(ctx, err)
 	}
 	defer target.mu.Unlock()
-	if err := ctx.Err(); err != nil {
+	if err := ctx.Err(); err != nil { //nolint:nilaway // nilInterface rejected a nil ctx at the top of this method.
 		return strictError(ctx, err)
 	}
 	return target.releaseLocked(lease)
@@ -161,6 +161,11 @@ func nilInterface(value any) bool {
 	switch current.Kind() {
 	case reflect.Chan, reflect.Func, reflect.Interface, reflect.Map, reflect.Pointer, reflect.Slice:
 		return current.IsNil()
+	case reflect.Invalid, reflect.Bool, reflect.Int, reflect.Int8, reflect.Int16, reflect.Int32, reflect.Int64,
+		reflect.Uint, reflect.Uint8, reflect.Uint16, reflect.Uint32, reflect.Uint64, reflect.Uintptr,
+		reflect.Float32, reflect.Float64, reflect.Complex64, reflect.Complex128, reflect.Array, reflect.String,
+		reflect.Struct, reflect.UnsafePointer:
+		fallthrough
 	default:
 		return false
 	}

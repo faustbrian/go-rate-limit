@@ -86,7 +86,7 @@ func (store *Store) AdmitStrict(ctx context.Context, request ratelimit.Request) 
 	callCtx, cancel := context.WithTimeout(ctx, store.options.Timeout)
 	defer cancel()
 	key := sha256.Sum256([]byte(request.Policy.ID() + "\x00" + request.Key.String()))
-	return native.admitStrict(callCtx, key[:], request, store.rollbackTimeout)
+	return native.admitStrict(callCtx, key[:], request, store.rollbackTimeout) //nolint:nilaway // strictReady rejected a nil or uninitialized store at the top of this method.
 }
 
 // AcquireStrict obtains one lease with explicit transaction outcomes.
@@ -109,7 +109,7 @@ func (store *Store) AcquireStrict(ctx context.Context, request ratelimit.LeaseRe
 	defer cancel()
 	key := sha256.Sum256([]byte(request.Request.Policy.ID() + "\x00" + request.Request.Key.String()))
 	digest := sha256.Sum256([]byte(request.LeaseID))
-	return native.acquireStrict(callCtx, key[:], request, hex.EncodeToString(digest[:]), store.rollbackTimeout)
+	return native.acquireStrict(callCtx, key[:], request, hex.EncodeToString(digest[:]), store.rollbackTimeout) //nolint:nilaway // strictReady rejected a nil or uninitialized store at the top of this method.
 }
 
 // ReleaseStrict releases one lease with explicit transaction outcomes.
@@ -131,7 +131,7 @@ func (store *Store) ReleaseStrict(ctx context.Context, lease ratelimit.Lease) er
 	defer cancel()
 	key := sha256.Sum256([]byte(lease.PolicyID + "\x00" + lease.Key.String()))
 	digest := sha256.Sum256([]byte(lease.ID))
-	return native.releaseStrict(callCtx, key[:], lease, hex.EncodeToString(digest[:]), store.rollbackTimeout)
+	return native.releaseStrict(callCtx, key[:], lease, hex.EncodeToString(digest[:]), store.rollbackTimeout) //nolint:nilaway // strictReady rejected a nil or uninitialized store at the top of this method.
 }
 
 // CheckStrict verifies table existence without mutation under the caller
@@ -143,7 +143,7 @@ func (store *Store) CheckStrict(ctx context.Context) error {
 	if err := postgresStrictContext(ctx); err != nil {
 		return err
 	}
-	native, ok := store.executor.(*nativeExecutor)
+	native, ok := store.executor.(*nativeExecutor) //nolint:nilaway // strictReady rejected a nil or uninitialized store at the top of this method.
 	if !ok {
 		return fmt.Errorf("%w: backend is nil or uninitialized", ratelimit.ErrInvalidPolicy)
 	}
@@ -170,7 +170,7 @@ func (store *Store) CleanupStrict(ctx context.Context, batch int) (int64, error)
 	if err := postgresStrictContext(ctx); err != nil {
 		return 0, err
 	}
-	native, ok := store.executor.(*nativeExecutor)
+	native, ok := store.executor.(*nativeExecutor) //nolint:nilaway // strictReady rejected a nil or uninitialized store at the top of this method.
 	if !ok {
 		return 0, fmt.Errorf("%w: backend is nil or uninitialized", ratelimit.ErrInvalidPolicy)
 	}
@@ -199,6 +199,11 @@ func nilInterface(value any) bool {
 	switch current.Kind() {
 	case reflect.Chan, reflect.Func, reflect.Interface, reflect.Map, reflect.Pointer, reflect.Slice:
 		return current.IsNil()
+	case reflect.Invalid, reflect.Bool, reflect.Int, reflect.Int8, reflect.Int16, reflect.Int32, reflect.Int64,
+		reflect.Uint, reflect.Uint8, reflect.Uint16, reflect.Uint32, reflect.Uint64, reflect.Uintptr,
+		reflect.Float32, reflect.Float64, reflect.Complex64, reflect.Complex128, reflect.Array, reflect.String,
+		reflect.Struct, reflect.UnsafePointer:
+		fallthrough
 	default:
 		return false
 	}
@@ -208,7 +213,7 @@ func postgresStrictContext(ctx context.Context) error {
 	if ctx.Err() == context.Canceled {
 		return ratelimit.CanceledOutcome()
 	}
-	if ctx.Err() == context.DeadlineExceeded {
+	if ctx.Err() == context.DeadlineExceeded { //nolint:nilaway // every caller runs after strictReady rejected a nil ctx.
 		return ratelimit.DeadlineOutcome()
 	}
 	return nil
@@ -341,7 +346,7 @@ func (executor *nativeExecutor) admitStrict(ctx context.Context, key []byte, req
 	if resultErr != nil && !errors.Is(resultErr, ratelimit.ErrRejected) {
 		return ratelimit.Decision{}, resultErr
 	}
-	effective := time.UnixMicro(next.ObservedMicros).UTC()
+	effective := time.UnixMicro(next.ObservedMicros).UTC() //nolint:nilaway // mutate* return a nil state only with ErrOverflow or ErrCorrupt, and the check above returned on those.
 	encoded := encodeState(next)
 	ttl := postgresAdmissionTTL(request.Policy)
 	if err := tx.exec(ctx, upsertStateSQL, key, encoded, effective.Add(ttl), effective); err != nil {
@@ -384,7 +389,7 @@ func (executor *nativeExecutor) acquireStrict(ctx context.Context, key []byte, r
 	if resultErr != nil && !errors.Is(resultErr, ratelimit.ErrRejected) {
 		return ratelimit.Lease{}, ratelimit.Decision{}, resultErr
 	}
-	effective := time.UnixMicro(next.ObservedMicros).UTC()
+	effective := time.UnixMicro(next.ObservedMicros).UTC() //nolint:nilaway // mutate* return a nil state only with ErrOverflow or ErrCorrupt, and the check above returned on those.
 	encoded := encodeState(next)
 	ttl := postgresStateTTL(request.Request.Policy.LeaseDuration())
 	if err := tx.exec(ctx, upsertStateSQL, key, encoded, effective.Add(ttl), effective); err != nil {
@@ -482,7 +487,7 @@ func strictPostgresDecisionResult(ctx context.Context, next *persistedState, dec
 	if err != nil && !errors.Is(err, ratelimit.ErrRejected) {
 		return ratelimit.Decision{}, postgresPrecommitCategory(ctx, err)
 	}
-	effective := time.UnixMicro(next.ObservedMicros).UTC()
+	effective := time.UnixMicro(next.ObservedMicros).UTC() //nolint:nilaway // the check above returned on every error but ErrRejected, and mutate* return a nil state only with ErrOverflow or ErrCorrupt.
 	if timeErr := validateStrictDecisionTime(decision, effective); timeErr != nil {
 		return ratelimit.Decision{}, timeErr
 	}
@@ -493,7 +498,7 @@ func strictPostgresLeaseResult(ctx context.Context, next *persistedState, lease 
 	if err != nil && !errors.Is(err, ratelimit.ErrRejected) {
 		return ratelimit.Lease{}, ratelimit.Decision{}, postgresPrecommitCategory(ctx, err)
 	}
-	effective := time.UnixMicro(next.ObservedMicros).UTC()
+	effective := time.UnixMicro(next.ObservedMicros).UTC() //nolint:nilaway // the check above returned on every error but ErrRejected, and mutate* return a nil state only with ErrOverflow or ErrCorrupt.
 	if timeErr := validateStrictLeaseTime(lease, decision, effective); timeErr != nil {
 		return ratelimit.Lease{}, ratelimit.Decision{}, timeErr
 	}
