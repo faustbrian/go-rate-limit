@@ -1,0 +1,4 @@
+version = 1
+
+[analysis]
+contract-files = [".glippy-contracts.toml"]

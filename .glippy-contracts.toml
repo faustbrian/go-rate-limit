@@ -1,0 +1,20 @@
+version = 1
+
+# The state mutators return the current state beside ErrRejected, so callers
+# that continue past errors.Is(err, ratelimit.ErrRejected) persist it.
+
+[[functions]]
+symbol = "github.com/faustbrian/go-rate-limit/v3/postgres.mutateState"
+non-nil-beside = [{ result = 0, error = 2, sentinel = "github.com/faustbrian/go-rate-limit/v3.ErrRejected" }]
+
+[[functions]]
+symbol = "github.com/faustbrian/go-rate-limit/v3/postgres.mutateStateLegacy"
+non-nil-beside = [{ result = 0, error = 2, sentinel = "github.com/faustbrian/go-rate-limit/v3.ErrRejected" }]
+
+[[functions]]
+symbol = "github.com/faustbrian/go-rate-limit/v3/postgres.mutateLease"
+non-nil-beside = [{ result = 0, error = 3, sentinel = "github.com/faustbrian/go-rate-limit/v3.ErrRejected" }]
+
+[[functions]]
+symbol = "github.com/faustbrian/go-rate-limit/v3/postgres.mutateLeaseLegacy"
+non-nil-beside = [{ result = 0, error = 3, sentinel = "github.com/faustbrian/go-rate-limit/v3.ErrRejected" }]
