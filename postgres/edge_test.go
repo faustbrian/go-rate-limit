@@ -604,14 +604,15 @@ func TestNativeLeaseAndStoreFailureEdges(t *testing.T) {
 	}
 
 	lease := edgeLease(t)
+	errLoad := errors.New("load")
 	for _, test := range []struct {
 		name string
 		tx   *fakeTransaction
 		want error
 	}{
 		{name: "load", tx: &fakeTransaction{
-			rows: []pgx.Row{setRow, lockRow, rowFunc(func(...any) error { return errors.New("load") })},
-		}, want: errors.New("load")},
+			rows: []pgx.Row{setRow, lockRow, rowFunc(func(...any) error { return errLoad })},
+		}, want: errLoad},
 		{name: "missing", tx: &fakeTransaction{
 			rows: []pgx.Row{setRow, lockRow, noRows},
 		}, want: ratelimit.ErrLeaseNotFound},
@@ -619,8 +620,8 @@ func TestNativeLeaseAndStoreFailureEdges(t *testing.T) {
 		executor := &nativeExecutor{database: &fakeDatabase{tx: test.tx}, options: Options{
 			Timeout: time.Second, LockTimeout: time.Second,
 		}}
-		if err := executor.release(context.Background(), key, lease, digest); err == nil {
-			t.Fatalf("%s release() error = nil", test.name)
+		if err := executor.release(context.Background(), key, lease, digest); !errors.Is(err, test.want) {
+			t.Fatalf("%s release() error = %v, want %v", test.name, err, test.want)
 		}
 	}
 
