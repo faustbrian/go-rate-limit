@@ -33,7 +33,9 @@ all replicas; that lease is application admission, not HTTP retry or pacing.
 
 `PerSecond`, `PerMinute`, `PerHour` and `PerDay` build a fail-closed,
 process-local token-bucket policy, and `SubjectKey` builds a hashed key. This
-program admits five attempts and rejects the sixth. `ExamplePerMinute` in
+program admits five attempts and rejects the sixth. The bucket refills one unit
+every period/n, so a rolling minute can admit up to about 2n; use `NewPolicy`
+with `FixedWindow` or `SlidingWindow` for a hard cap per window. `ExamplePerMinute` in
 [example_test.go](example_test.go) runs the same code.
 
 ```go
@@ -83,7 +85,7 @@ algorithms, strong consistency or fail-open behavior.
 The middleware keys each request by client IP, sets the `RateLimit-*` headers
 and answers `429 Too Many Requests` once the limit is spent. `ExampleNew` in
 [adapters/http/example_test.go](adapters/http/example_test.go) runs the same
-code.
+middleware with a fixed clock against recorded requests.
 
 ```go
 package main

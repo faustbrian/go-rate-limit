@@ -77,7 +77,15 @@ func assertAdmitsLimitPerPeriod(t *testing.T, policy ratelimit.Policy, n int) {
 		t.Fatalf("attempt %d = %+v, %v; want rejected with a retry delay", n+1, decision, err)
 	}
 
-	refilled := start.Add(policy.Period())
+	oneUnit := start.Add(policy.Period() / time.Duration(n))
+	if decision, err := admit(oneUnit); err != nil || !decision.Allowed {
+		t.Fatalf("after period/n, attempt 1 = %+v, %v; want allowed", decision, err)
+	}
+	if _, err := admit(oneUnit); !errors.Is(err, ratelimit.ErrRejected) {
+		t.Fatalf("after period/n, attempt 2 error = %v; want ErrRejected", err)
+	}
+
+	refilled := oneUnit.Add(policy.Period())
 	for attempt := 1; attempt <= n; attempt++ {
 		if decision, err := admit(refilled); err != nil || !decision.Allowed {
 			t.Fatalf("after one period, attempt %d = %+v, %v; want allowed", attempt, decision, err)
@@ -109,6 +117,32 @@ func TestPerPeriodShorthandsRejectInvalidInputs(t *testing.T) {
 			policy, err := test.build(test.id, test.n)
 			if !errors.Is(err, ratelimit.ErrInvalidPolicy) || policy.ID() != "" {
 				t.Fatalf("policy = %q, error = %v; want zero policy and ErrInvalidPolicy", policy.ID(), err)
+			}
+		})
+	}
+}
+
+func TestPerPeriodShorthandsAcceptLargestExactLimit(t *testing.T) {
+	t.Parallel()
+
+	for _, test := range []struct {
+		name  string
+		build func(string, uint64) (ratelimit.Policy, error)
+		max   uint64
+	}{
+		{name: "second", build: ratelimit.PerSecond, max: 9_007_199_254},
+		{name: "minute", build: ratelimit.PerMinute, max: 150_119_987},
+		{name: "hour", build: ratelimit.PerHour, max: 2_501_999},
+		{name: "day", build: ratelimit.PerDay, max: 104_249},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			t.Parallel()
+
+			if policy, err := test.build("login", test.max); err != nil || policy.Limit() != test.max {
+				t.Fatalf("n=%d: limit %d, error = %v; want accepted", test.max, policy.Limit(), err)
+			}
+			if _, err := test.build("login", test.max+1); !errors.Is(err, ratelimit.ErrInvalidPolicy) {
+				t.Fatalf("n=%d: error = %v; want ErrInvalidPolicy", test.max+1, err)
 			}
 		})
 	}

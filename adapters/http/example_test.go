@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"time"
 
 	ratelimit "github.com/faustbrian/go-rate-limit/v3"
 	ratelimithttp "github.com/faustbrian/go-rate-limit/v3/adapters/http"
@@ -27,7 +28,11 @@ func ExampleNew() {
 		fmt.Println(err)
 		return
 	}
-	middleware, err := ratelimithttp.New(ratelimithttp.Options{Service: limiter, Policy: policy})
+	middleware, err := ratelimithttp.New(ratelimithttp.Options{
+		Service: limiter,
+		Policy:  policy,
+		Now:     func() time.Time { return time.Unix(1_000, 0) },
+	})
 	if err != nil {
 		fmt.Println(err)
 		return

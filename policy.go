@@ -154,26 +154,31 @@ func NewPolicy(spec PolicySpec) (Policy, error) {
 	}, nil
 }
 
-// PerSecond returns a fail-closed, process-local token-bucket policy that
-// admits n units per second, refilled continuously, with no burst. The revision
-// is derived from the rate, so changing n also changes the revision. It reports
-// ErrInvalidPolicy for an invalid id or a zero or oversized n.
+// PerSecond returns a fail-closed, process-local token-bucket policy with
+// capacity n, no burst and a one-second period. The bucket holds at most n
+// units and refills continuously at one unit every period/n, so any rolling
+// period can admit up to about 2n units; for a hard cap per window use NewPolicy
+// with FixedWindow or SlidingWindow. The revision is derived from the rate, so
+// changing n also changes the revision. It reports ErrInvalidPolicy for an
+// invalid id, a zero n, or an n where n × period in microseconds exceeds
+// 2^53-1; the largest n is 9,007,199,254.
 func PerSecond(id string, n uint64) (Policy, error) {
 	return perPeriod(id, n, time.Second, "per-second")
 }
 
-// PerMinute is PerSecond with a one-minute period.
+// PerMinute is PerSecond with a one-minute period; the largest n is
+// 150,119,987.
 func PerMinute(id string, n uint64) (Policy, error) {
 	return perPeriod(id, n, time.Minute, "per-minute")
 }
 
-// PerHour is PerSecond with a one-hour period.
+// PerHour is PerSecond with a one-hour period; the largest n is 2,501,999.
 func PerHour(id string, n uint64) (Policy, error) {
 	return perPeriod(id, n, time.Hour, "per-hour")
 }
 
-// PerDay is PerSecond with a 24-hour period; it ignores calendar days and
-// daylight-saving changes.
+// PerDay is PerSecond with a 24-hour period that ignores calendar days and
+// daylight-saving changes; the largest n is 104,249.
 func PerDay(id string, n uint64) (Policy, error) {
 	return perPeriod(id, n, 24*time.Hour, "per-day")
 }
