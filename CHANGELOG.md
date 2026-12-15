@@ -3,7 +3,7 @@
 All notable changes follow Keep a Changelog. The project uses semantic
 versioning after v1.0.0.
 
-## Unreleased
+## 3.1.0 - 2026-12-15
 
 ### Added
 
