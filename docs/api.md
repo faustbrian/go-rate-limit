@@ -5,7 +5,15 @@
 Policy is an immutable value created from PolicySpec. Identity consists of ID
 and Revision. Algorithm, Capacity, Burst, Period, MaxCost, FailureMode,
 Consistency, and Lease are explicit. Invalid or ambiguous policies are
-rejected before backend access.
+rejected before backend access. PerSecond, PerMinute, PerHour and PerDay
+are shorthands for a fail-closed, process-local TokenBucket with capacity n,
+no burst and a Revision such as `per-minute-5` derived from the rate. The
+bucket holds at most n units and refills one unit every Period/n, so a rolling
+period can admit up to about 2n; use NewPolicy with FixedWindow or
+SlidingWindow for a hard cap per window. n × Period in microseconds must not
+exceed 2^53-1, so the largest n is 9,007,199,254 for PerSecond, 150,119,987
+for PerMinute, 2,501,999 for PerHour and 104,249 for PerDay. SubjectKey is
+NewKey with Version `v1` and Hash enabled.
 
 ID and Revision are limited to 64 bytes and the ASCII letters, digits, dash,
 underscore, dot, and colon. They are deliberately safe for persistence,

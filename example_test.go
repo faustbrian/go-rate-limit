@@ -2,6 +2,7 @@ package ratelimit_test
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"time"
 
@@ -52,4 +53,40 @@ func ExampleNewStrictService() {
 	fmt.Println(decision.Allowed, decision.Remaining, err)
 
 	// Output: true 1 <nil>
+}
+
+func ExamplePerMinute() {
+	policy, policyErr := ratelimit.PerMinute("login", 5)
+	key, keyErr := ratelimit.SubjectKey("auth", "account", "account-123")
+	if err := errors.Join(policyErr, keyErr); err != nil {
+		fmt.Println(err)
+		return
+	}
+
+	backend, err := memory.New(memory.Options{MaxKeys: 100_000, Shards: 64})
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	limiter, err := ratelimit.NewStrictService(backend)
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+
+	now := time.Unix(1_000, 0)
+	for attempt := 1; attempt <= 6; attempt++ {
+		decision, err := limiter.Admit(context.Background(), ratelimit.Request{
+			Policy: policy, Key: key, Cost: 1, Now: now,
+		})
+		fmt.Println(attempt, decision.Allowed, err)
+	}
+
+	// Output:
+	// 1 true <nil>
+	// 2 true <nil>
+	// 3 true <nil>
+	// 4 true <nil>
+	// 5 true <nil>
+	// 6 false rate limit rejected
 }

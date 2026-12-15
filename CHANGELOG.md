@@ -3,6 +3,17 @@
 All notable changes follow Keep a Changelog. The project uses semantic
 versioning after v1.0.0.
 
+## Unreleased
+
+### Added
+
+- Add `PerSecond`, `PerMinute`, `PerHour` and `PerDay`, which build a
+  fail-closed, process-local token-bucket policy from an ID and a limit, and
+  `SubjectKey`, which builds a hashed version `v1` key from a namespace, kind
+  and value.
+- Show runnable memory and HTTP middleware quickstarts in the README, each
+  backed by an `Example` test.
+
 ## 3.0.0 - 2026-10-23
 
 ### Changed

@@ -65,6 +65,18 @@ func NewKey(spec KeySpec) (Key, error) {
 	}, nil
 }
 
+// SubjectKey derives a hashed version "v1" key for one subject. It is NewKey
+// with Hash true, so the raw value never appears in the key, and reports
+// ErrInvalidKey under the same rules.
+func SubjectKey(namespace, kind, value string) (Key, error) {
+	return NewKey(KeySpec{
+		Namespace: namespace,
+		Version:   "v1",
+		Subject:   Subject{Kind: kind, Value: value},
+		Hash:      true,
+	})
+}
+
 func validKeyPart(value string) bool {
 	if value == "" {
 		return false

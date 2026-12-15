@@ -3,6 +3,7 @@ package ratelimit
 import (
 	"fmt"
 	"math/bits"
+	"strconv"
 	"time"
 )
 
@@ -151,6 +152,47 @@ func NewPolicy(spec PolicySpec) (Policy, error) {
 		maxCost: spec.MaxCost, failureMode: spec.FailureMode,
 		consistency: spec.Consistency, lease: spec.Lease,
 	}, nil
+}
+
+// PerSecond returns a fail-closed, process-local token-bucket policy with
+// capacity n, no burst and a one-second period. The bucket holds at most n
+// units and refills continuously at one unit every period/n, so any rolling
+// period can admit up to about 2n units; for a hard cap per window use NewPolicy
+// with FixedWindow or SlidingWindow. The revision is derived from the rate, so
+// changing n also changes the revision. It reports ErrInvalidPolicy for an
+// invalid id, a zero n, or an n where n × period in microseconds exceeds
+// 2^53-1; the largest n is 9,007,199,254.
+func PerSecond(id string, n uint64) (Policy, error) {
+	return perPeriod(id, n, time.Second, "per-second")
+}
+
+// PerMinute is PerSecond with a one-minute period; the largest n is
+// 150,119,987.
+func PerMinute(id string, n uint64) (Policy, error) {
+	return perPeriod(id, n, time.Minute, "per-minute")
+}
+
+// PerHour is PerSecond with a one-hour period; the largest n is 2,501,999.
+func PerHour(id string, n uint64) (Policy, error) {
+	return perPeriod(id, n, time.Hour, "per-hour")
+}
+
+// PerDay is PerSecond with a 24-hour period that ignores calendar days and
+// daylight-saving changes; the largest n is 104,249.
+func PerDay(id string, n uint64) (Policy, error) {
+	return perPeriod(id, n, 24*time.Hour, "per-day")
+}
+
+func perPeriod(id string, n uint64, period time.Duration, label string) (Policy, error) {
+	return NewPolicy(PolicySpec{
+		ID:          id,
+		Revision:    label + "-" + strconv.FormatUint(n, 10),
+		Algorithm:   TokenBucket,
+		Capacity:    n,
+		Period:      period,
+		FailureMode: FailClosed,
+		Consistency: ConsistencyProcessLocal,
+	})
 }
 
 func validPolicyIdentifier(value string, limit int) bool {
