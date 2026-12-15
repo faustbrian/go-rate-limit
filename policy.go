@@ -3,6 +3,7 @@ package ratelimit
 import (
 	"fmt"
 	"math/bits"
+	"strconv"
 	"time"
 )
 
@@ -151,6 +152,42 @@ func NewPolicy(spec PolicySpec) (Policy, error) {
 		maxCost: spec.MaxCost, failureMode: spec.FailureMode,
 		consistency: spec.Consistency, lease: spec.Lease,
 	}, nil
+}
+
+// PerSecond returns a fail-closed, process-local token-bucket policy that
+// admits n units per second, refilled continuously, with no burst. The revision
+// is derived from the rate, so changing n also changes the revision. It reports
+// ErrInvalidPolicy for an invalid id or a zero or oversized n.
+func PerSecond(id string, n uint64) (Policy, error) {
+	return perPeriod(id, n, time.Second, "per-second")
+}
+
+// PerMinute is PerSecond with a one-minute period.
+func PerMinute(id string, n uint64) (Policy, error) {
+	return perPeriod(id, n, time.Minute, "per-minute")
+}
+
+// PerHour is PerSecond with a one-hour period.
+func PerHour(id string, n uint64) (Policy, error) {
+	return perPeriod(id, n, time.Hour, "per-hour")
+}
+
+// PerDay is PerSecond with a 24-hour period; it ignores calendar days and
+// daylight-saving changes.
+func PerDay(id string, n uint64) (Policy, error) {
+	return perPeriod(id, n, 24*time.Hour, "per-day")
+}
+
+func perPeriod(id string, n uint64, period time.Duration, label string) (Policy, error) {
+	return NewPolicy(PolicySpec{
+		ID:          id,
+		Revision:    label + "-" + strconv.FormatUint(n, 10),
+		Algorithm:   TokenBucket,
+		Capacity:    n,
+		Period:      period,
+		FailureMode: FailClosed,
+		Consistency: ConsistencyProcessLocal,
+	})
 }
 
 func validPolicyIdentifier(value string, limit int) bool {

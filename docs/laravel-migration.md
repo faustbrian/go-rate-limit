@@ -9,7 +9,10 @@ Policy. Do not use a route parameter, tenant, principal, credential, or IP as
 either identifier; those belong in a hashed Key.
 Map perMinute/perHour limits to FixedWindow when exact boundaries are desired,
 or TokenBucket when smoothing and burst are desired. Laravel decay seconds
-become Period; Laravel attempts become weighted Cost.
+become Period; Laravel attempts become weighted Cost. `ratelimit.PerMinute(id, n)`
+and its PerSecond, PerHour and PerDay siblings build the smoothing TokenBucket
+form in one call, failing closed with process-local consistency and a revision
+derived from the rate.
 
 Replace RateLimiter::attempt and tooManyAttempts with Service.Admit. Handle
 ErrRejected separately from backend failures and emit Decision headers through

@@ -29,32 +29,104 @@ request policy remains in http-client. Applications MAY compose a distributed
 concurrency lease around a complete provider operation when the limit must span
 all replicas; that lease is application admission, not HTTP retry or pacing.
 
-## Five-minute memory quickstart
+## Memory quickstart
 
-    policy, _ := ratelimit.NewPolicy(ratelimit.PolicySpec{
-        ID: "login",
-        Revision: "v1",
-        Algorithm: ratelimit.TokenBucket,
-        Capacity: 10,
-        Burst: 2,
-        Period: time.Minute,
-        MaxCost: 2,
-        FailureMode: ratelimit.FailClosed,
-    })
-    key, _ := ratelimit.NewKey(ratelimit.KeySpec{
-        Namespace: "http",
-        Version: "v1",
-        Subject: ratelimit.Subject{Kind: "principal", Value: "user-42"},
-        Hash: true,
-    })
-    backend, _ := memory.New(memory.Options{MaxKeys: 100_000, Shards: 64})
-    service, _ := ratelimit.NewStrictService(backend)
-    decision, err := service.Admit(ctx, ratelimit.Request{
-        Policy: policy,
-        Key: key,
-        Cost: 1,
-        Now: time.Now().UTC(),
-    })
+`PerSecond`, `PerMinute`, `PerHour` and `PerDay` build a fail-closed,
+process-local token-bucket policy, and `SubjectKey` builds a hashed key. This
+program admits five attempts and rejects the sixth. `ExamplePerMinute` in
+[example_test.go](example_test.go) runs the same code.
+
+```go
+package main
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"log"
+	"time"
+
+	ratelimit "github.com/faustbrian/go-rate-limit/v3"
+	"github.com/faustbrian/go-rate-limit/v3/memory"
+)
+
+func main() {
+	policy, policyErr := ratelimit.PerMinute("login", 5)
+	key, keyErr := ratelimit.SubjectKey("auth", "account", "account-123")
+	if err := errors.Join(policyErr, keyErr); err != nil {
+		log.Fatal(err)
+	}
+	backend, err := memory.New(memory.Options{MaxKeys: 100_000, Shards: 64})
+	if err != nil {
+		log.Fatal(err)
+	}
+	limiter, err := ratelimit.NewStrictService(backend)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	now := time.Now()
+	for attempt := 1; attempt <= 6; attempt++ {
+		decision, err := limiter.Admit(context.Background(), ratelimit.Request{
+			Policy: policy, Key: key, Cost: 1, Now: now,
+		})
+		fmt.Println(attempt, decision.Allowed, err) // 6 false rate limit rejected
+	}
+}
+```
+
+Use `NewPolicy` and `NewKey` directly for burst, weighted costs, other
+algorithms, strong consistency or fail-open behavior.
+
+## HTTP quickstart
+
+The middleware keys each request by client IP, sets the `RateLimit-*` headers
+and answers `429 Too Many Requests` once the limit is spent. `ExampleNew` in
+[adapters/http/example_test.go](adapters/http/example_test.go) runs the same
+code.
+
+```go
+package main
+
+import (
+	"fmt"
+	"log"
+	"net/http"
+
+	ratelimit "github.com/faustbrian/go-rate-limit/v3"
+	ratelimithttp "github.com/faustbrian/go-rate-limit/v3/adapters/http"
+	"github.com/faustbrian/go-rate-limit/v3/memory"
+)
+
+func main() {
+	policy, err := ratelimit.PerMinute("api", 2)
+	if err != nil {
+		log.Fatal(err)
+	}
+	backend, err := memory.New(memory.Options{MaxKeys: 100_000, Shards: 64})
+	if err != nil {
+		log.Fatal(err)
+	}
+	limiter, err := ratelimit.NewStrictService(backend)
+	if err != nil {
+		log.Fatal(err)
+	}
+	middleware, err := ratelimithttp.New(ratelimithttp.Options{Service: limiter, Policy: policy})
+	if err != nil {
+		log.Fatal(err)
+	}
+	handler, err := middleware.Wrap(http.HandlerFunc(func(writer http.ResponseWriter, _ *http.Request) {
+		_, _ = fmt.Fprintln(writer, "hello")
+	}))
+	if err != nil {
+		log.Fatal(err)
+	}
+	log.Fatal(http.ListenAndServe("127.0.0.1:8080", handler))
+}
+```
+
+Behind a reverse proxy, set `ClientIP.TrustedProxies`; see
+[docs/trusted-proxies.md](docs/trusted-proxies.md).
 
 Memory is bounded and process-local. It must not be presented as a
 cluster-wide limit.

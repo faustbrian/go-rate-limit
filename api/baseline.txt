@@ -290,6 +290,11 @@ func NewKey(spec KeySpec) (Key, error)
     Hashing domain-separates the components with NUL bytes; callers own subject
     authenticity and privacy.
 
+func SubjectKey(namespace, kind, value string) (Key, error)
+    SubjectKey derives a hashed version "v1" key for one subject. It is NewKey
+    with Hash true, so the raw value never appears in the key, and reports
+    ErrInvalidKey under the same rules.
+
 func (k Key) String() string
     String returns namespace:version:kind:value, or empty for a zero Key. With
     Hash false this includes the raw subject; do not log it as safe metadata.
@@ -397,6 +402,22 @@ func NewPolicy(spec PolicySpec) (Policy, error)
     Limits and refill products must fit the exact integer range shared with Lua.
     Concurrency cannot fail open and has at most MaxConcurrencyLeases units.
     No backend is contacted.
+
+func PerDay(id string, n uint64) (Policy, error)
+    PerDay is PerSecond with a 24-hour period; it ignores calendar days and
+    daylight-saving changes.
+
+func PerHour(id string, n uint64) (Policy, error)
+    PerHour is PerSecond with a one-hour period.
+
+func PerMinute(id string, n uint64) (Policy, error)
+    PerMinute is PerSecond with a one-minute period.
+
+func PerSecond(id string, n uint64) (Policy, error)
+    PerSecond returns a fail-closed, process-local token-bucket policy that
+    admits n units per second, refilled continuously, with no burst. The
+    revision is derived from the rate, so changing n also changes the revision.
+    It reports ErrInvalidPolicy for an invalid id or a zero or oversized n.
 
 func (p Policy) Algorithm() Algorithm
     Algorithm returns the policy algorithm.
