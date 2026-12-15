@@ -337,6 +337,9 @@ func (executor *nativeExecutor) admitStrict(ctx context.Context, key []byte, req
 		return ratelimit.Decision{}, postgresPrecommitCategory(ctx, err)
 	}
 	next, decision, resultErr := mutateState(current, request)
+	if resultErr != nil && !errors.Is(resultErr, ratelimit.ErrRejected) {
+		return ratelimit.Decision{}, postgresPrecommitCategory(ctx, resultErr)
+	}
 	decision, resultErr = strictPostgresDecisionResult(ctx, next, decision, resultErr)
 	if resultErr != nil && !errors.Is(resultErr, ratelimit.ErrRejected) {
 		return ratelimit.Decision{}, resultErr
@@ -380,6 +383,9 @@ func (executor *nativeExecutor) acquireStrict(ctx context.Context, key []byte, r
 		return ratelimit.Lease{}, ratelimit.Decision{}, postgresPrecommitCategory(ctx, err)
 	}
 	next, lease, decision, resultErr := mutateLease(current, request, digest)
+	if resultErr != nil && !errors.Is(resultErr, ratelimit.ErrRejected) {
+		return ratelimit.Lease{}, ratelimit.Decision{}, postgresPrecommitCategory(ctx, resultErr)
+	}
 	lease, decision, resultErr = strictPostgresLeaseResult(ctx, next, lease, decision, resultErr)
 	if resultErr != nil && !errors.Is(resultErr, ratelimit.ErrRejected) {
 		return ratelimit.Lease{}, ratelimit.Decision{}, resultErr

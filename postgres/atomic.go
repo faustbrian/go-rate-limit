@@ -179,6 +179,9 @@ func (executor *nativeExecutor) admitAtomic(ctx context.Context, request ratelim
 	for i, r := range request.Requests {
 		r.Now = now
 		next, decision, err := mutateState(states[i], r)
+		if err != nil && !errors.Is(err, ratelimit.ErrRejected) {
+			return ratelimit.AtomicBatchDecision{}, postgresPrecommitCategory(ctx, err)
+		}
 		decision, err = strictPostgresDecisionResult(ctx, next, decision, err)
 		if err != nil && !errors.Is(err, ratelimit.ErrRejected) {
 			return ratelimit.AtomicBatchDecision{}, err
