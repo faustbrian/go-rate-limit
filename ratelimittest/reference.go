@@ -6,7 +6,7 @@ import (
 	"sync"
 	"time"
 
-	ratelimit "github.com/faustbrian/go-rate-limit/v3"
+	ratelimit "github.com/faustbrian/go-rate-limit/v4"
 )
 
 // Reference is a mutex-protected rational-arithmetic algorithm model. Use

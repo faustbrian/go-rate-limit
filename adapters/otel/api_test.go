@@ -4,8 +4,8 @@ package ratelimitotel_test
 import (
 	"testing"
 
-	ratelimit "github.com/faustbrian/go-rate-limit/v3"
-	ratelimitotel "github.com/faustbrian/go-rate-limit/v3/adapters/otel"
+	ratelimit "github.com/faustbrian/go-rate-limit/v4"
+	ratelimitotel "github.com/faustbrian/go-rate-limit/v4/adapters/otel"
 	"go.opentelemetry.io/otel/metric"
 )
 

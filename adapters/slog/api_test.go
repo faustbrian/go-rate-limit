@@ -5,8 +5,8 @@ import (
 	"log/slog"
 	"testing"
 
-	ratelimit "github.com/faustbrian/go-rate-limit/v3"
-	ratelimitslog "github.com/faustbrian/go-rate-limit/v3/adapters/slog"
+	ratelimit "github.com/faustbrian/go-rate-limit/v4"
+	ratelimitslog "github.com/faustbrian/go-rate-limit/v4/adapters/slog"
 )
 
 func TestPublicAPIExists(t *testing.T) {

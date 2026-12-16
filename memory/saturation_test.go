@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	ratelimit "github.com/faustbrian/go-rate-limit/v3"
-	"github.com/faustbrian/go-rate-limit/v3/memory"
+	ratelimit "github.com/faustbrian/go-rate-limit/v4"
+	"github.com/faustbrian/go-rate-limit/v4/memory"
 )
 
 // Protect emergency budgets against key churn, while retaining the default

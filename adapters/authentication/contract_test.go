@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	ratelimit "github.com/faustbrian/go-rate-limit/v3"
-	ratelimitauthentication "github.com/faustbrian/go-rate-limit/v3/adapters/authentication"
+	ratelimit "github.com/faustbrian/go-rate-limit/v4"
+	ratelimitauthentication "github.com/faustbrian/go-rate-limit/v4/adapters/authentication"
 )
 
 type principal struct {

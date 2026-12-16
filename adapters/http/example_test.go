@@ -7,9 +7,9 @@ import (
 	"net/http/httptest"
 	"time"
 
-	ratelimit "github.com/faustbrian/go-rate-limit/v3"
-	ratelimithttp "github.com/faustbrian/go-rate-limit/v3/adapters/http"
-	"github.com/faustbrian/go-rate-limit/v3/memory"
+	ratelimit "github.com/faustbrian/go-rate-limit/v4"
+	ratelimithttp "github.com/faustbrian/go-rate-limit/v4/adapters/http"
+	"github.com/faustbrian/go-rate-limit/v4/memory"
 )
 
 func ExampleNew() {

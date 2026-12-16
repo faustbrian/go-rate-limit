@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	ratelimit "github.com/faustbrian/go-rate-limit/v3"
-	ratelimitotel "github.com/faustbrian/go-rate-limit/v3/adapters/otel"
+	ratelimit "github.com/faustbrian/go-rate-limit/v4"
+	ratelimitotel "github.com/faustbrian/go-rate-limit/v4/adapters/otel"
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/metric"
 	sdkmetric "go.opentelemetry.io/otel/sdk/metric"
@@ -20,7 +20,7 @@ func TestOTelCollectionPreservesIndependentCumulativeSeries(t *testing.T) {
 		scope     string
 		construct func(metric.MeterProvider) (ratelimit.Observer, error)
 	}{
-		{"github.com/faustbrian/go-rate-limit/v3/adapters/otel", func(provider metric.MeterProvider) (ratelimit.Observer, error) {
+		{"github.com/faustbrian/go-rate-limit/v4/adapters/otel", func(provider metric.MeterProvider) (ratelimit.Observer, error) {
 			return ratelimitotel.New(ratelimitotel.Options{MeterProvider: provider})
 		}},
 	} {
@@ -127,7 +127,7 @@ func assertCumulativeTelemetry(t *testing.T, result metricdata.ResourceMetrics, 
 				}
 			}
 			attributeCount := 5
-			if scope == "github.com/faustbrian/go-rate-limit/v3/adapters/otel" {
+			if scope == "github.com/faustbrian/go-rate-limit/v4/adapters/otel" {
 				attributeCount++
 				value, present := attributes.Value("rate_limit.error.kind")
 				if !present || value.AsString() != "none" {

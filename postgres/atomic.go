@@ -12,7 +12,7 @@ import (
 	"strconv"
 	"time"
 
-	ratelimit "github.com/faustbrian/go-rate-limit/v3"
+	ratelimit "github.com/faustbrian/go-rate-limit/v4"
 	"github.com/jackc/pgx/v5"
 )
 

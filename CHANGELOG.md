@@ -3,6 +3,19 @@
 All notable changes follow Keep a Changelog. The project uses semantic
 versioning after v1.0.0.
 
+## Unreleased
+
+### Changed
+
+- Move the module to `github.com/faustbrian/go-rate-limit/v4` and adopt
+  `go-migrations/v5`. `postgres.GoMigration` returns a v5 migration with the
+  same version, name, transaction mode, SQL and checksum, so ledgers written
+  by go-migrations v4 runners stay valid and need no alignment. Migration:
+  replace `github.com/faustbrian/go-rate-limit/v3` with `/v4` and
+  `github.com/faustbrian/go-migrations/v4` with `/v5` in imports, and build the
+  go-migrations backend from a dedicated `*pgxpool.Pool` as the go-migrations
+  v5 notes describe. No other API changes.
+
 ## 3.1.0 - 2026-12-15
 
 ### Added

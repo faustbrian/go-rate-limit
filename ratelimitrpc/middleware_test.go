@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	ratelimit "github.com/faustbrian/go-rate-limit/v3"
-	"github.com/faustbrian/go-rate-limit/v3/ratelimitrpc"
+	ratelimit "github.com/faustbrian/go-rate-limit/v4"
+	"github.com/faustbrian/go-rate-limit/v4/ratelimitrpc"
 )
 
 type backend struct {

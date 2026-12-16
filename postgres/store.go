@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"time"
 
-	ratelimit "github.com/faustbrian/go-rate-limit/v3"
+	ratelimit "github.com/faustbrian/go-rate-limit/v4"
 )
 
 // ClockPolicy selects the authoritative time source for transactions.

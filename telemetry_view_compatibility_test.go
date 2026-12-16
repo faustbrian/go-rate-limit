@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	ratelimit "github.com/faustbrian/go-rate-limit/v3"
-	ratelimitotel "github.com/faustbrian/go-rate-limit/v3/adapters/otel"
+	ratelimit "github.com/faustbrian/go-rate-limit/v4"
+	ratelimitotel "github.com/faustbrian/go-rate-limit/v4/adapters/otel"
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/metric"
 	sdkmetric "go.opentelemetry.io/otel/sdk/metric"
@@ -19,7 +19,7 @@ func TestOTelFilteredViewsPreserveAggregation(t *testing.T) {
 		scope     string
 		construct func(metric.MeterProvider) (ratelimit.Observer, error)
 	}{
-		{"github.com/faustbrian/go-rate-limit/v3/adapters/otel", func(provider metric.MeterProvider) (ratelimit.Observer, error) {
+		{"github.com/faustbrian/go-rate-limit/v4/adapters/otel", func(provider metric.MeterProvider) (ratelimit.Observer, error) {
 			return ratelimitotel.New(ratelimitotel.Options{MeterProvider: provider})
 		}},
 	} {

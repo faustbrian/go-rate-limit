@@ -1,4 +1,4 @@
-package ratelimit // import "github.com/faustbrian/go-rate-limit/v3"
+package ratelimit // import "github.com/faustbrian/go-rate-limit/v4"
 
 Package ratelimit defines transport-neutral admission policies, requests,
 decisions, observations, batching, and concurrency leases.
@@ -685,10 +685,10 @@ type Subject struct {
 }
     Subject is a typed identity input used only to derive a bounded Key.
 
-package ratelimithttp // import "github.com/faustbrian/go-rate-limit/v3/adapters/http"
+package ratelimithttp // import "github.com/faustbrian/go-rate-limit/v4/adapters/http"
 
 Package ratelimithttp provides strict inbound HTTP rate-limit middleware at
-github.com/faustbrian/go-rate-limit/v3/adapters/http.
+github.com/faustbrian/go-rate-limit/v4/adapters/http.
 
 The middleware is synchronous and borrows callbacks, service and handler.
 Callbacks may block or panic and must support concurrent requests. Proxy trust
@@ -764,10 +764,10 @@ type Options struct {
 }
     Options configures strict inbound HTTP admission.
 
-package ratelimitslog // import "github.com/faustbrian/go-rate-limit/v3/adapters/slog"
+package ratelimitslog // import "github.com/faustbrian/go-rate-limit/v4/adapters/slog"
 
 Package ratelimitslog records bounded rate-limit observations with slog at
-github.com/faustbrian/go-rate-limit/v3/adapters/slog.
+github.com/faustbrian/go-rate-limit/v4/adapters/slog.
 
 The logger is borrowed and calls are synchronous with context.Background.
 Direct observation labels require caller validation; only error classification
@@ -799,10 +799,10 @@ type Options struct {
 }
     Options configures structured observation logging.
 
-package ratelimitauthentication // import "github.com/faustbrian/go-rate-limit/v3/adapters/authentication"
+package ratelimitauthentication // import "github.com/faustbrian/go-rate-limit/v4/adapters/authentication"
 
 Package ratelimitauthentication derives strict rate-limit keys at
-github.com/faustbrian/go-rate-limit/v3/adapters/authentication.
+github.com/faustbrian/go-rate-limit/v4/adapters/authentication.
 
 Key snapshots Subject once after nil validation. It does not perform
 authentication, establish tenant membership or prevent guesses of low-entropy
@@ -826,10 +826,10 @@ type Principal interface {
 }
     Principal is the narrow identity contract required for key derivation.
 
-package ratelimitqueue // import "github.com/faustbrian/go-rate-limit/v3/adapters/queue"
+package ratelimitqueue // import "github.com/faustbrian/go-rate-limit/v4/adapters/queue"
 
 Package ratelimitqueue provides strict queue admission middleware at
-github.com/faustbrian/go-rate-limit/v3/adapters/queue.
+github.com/faustbrian/go-rate-limit/v4/adapters/queue.
 
 Deferral is a signal, not scheduling or acknowledgement. Callbacks run
 synchronously in Subject/Cost/Now order and the downstream handler runs only
@@ -920,10 +920,10 @@ func ByQueueAndTenant() SubjectFunc
     unambiguous even with colons. Empty parts fail; NewKey later enforces size.
     This does not authenticate tenant membership.
 
-package ratelimitotel // import "github.com/faustbrian/go-rate-limit/v3/adapters/otel"
+package ratelimitotel // import "github.com/faustbrian/go-rate-limit/v4/adapters/otel"
 
 Package ratelimitotel records bounded rate-limit metrics with OpenTelemetry at
-github.com/faustbrian/go-rate-limit/v3/adapters/otel.
+github.com/faustbrian/go-rate-limit/v4/adapters/otel.
 
 Instrument creation and recording are synchronous; no exporter, global provider
 or shutdown is owned. Direct observations can contain arbitrary labels and are
@@ -954,7 +954,7 @@ type Options struct {
 }
     Options configures OpenTelemetry metric instruments.
 
-package memory // import "github.com/faustbrian/go-rate-limit/v3/memory"
+package memory // import "github.com/faustbrian/go-rate-limit/v4/memory"
 
 Package memory provides bounded, sharded, process-local admission state.
 
@@ -1048,7 +1048,7 @@ func (store *Store) Sweep(now time.Time, idleFor time.Duration) (int, error)
     callers own scheduling and clock choice, and Close makes subsequent sweeps
     fail.
 
-package postgres // import "github.com/faustbrian/go-rate-limit/v3/postgres"
+package postgres // import "github.com/faustbrian/go-rate-limit/v4/postgres"
 
 Package postgres provides transactional admission backed by PostgreSQL and
 pgx. It is intended for coordination-heavy workloads, not as the default
@@ -1070,7 +1070,7 @@ const (
 FUNCTIONS
 
 func GoMigration() (migrations.Migration, error)
-    GoMigration adapts the hand-maintained SchemaMigration to migrations/v4
+    GoMigration adapts the hand-maintained SchemaMigration to migrations/v5
     with default transaction mode. It does not apply SQL or open a connection;
     the application owns migration installation and destructive Down use.
 
@@ -1211,7 +1211,7 @@ type StrictOptions struct {
     StrictOptions configures strict PostgreSQL operations and owned rollback
     cleanup.
 
-package ratelimitrpc // import "github.com/faustbrian/go-rate-limit/v3/ratelimitrpc"
+package ratelimitrpc // import "github.com/faustbrian/go-rate-limit/v4/ratelimitrpc"
 
 Package ratelimitrpc provides transport-neutral JSON-RPC admission middleware
 for global, principal, method, tenant, and custom subjects.
@@ -1325,7 +1325,7 @@ func Principal() SubjectFunc
 func Tenant() SubjectFunc
     Tenant returns a subject function using Call.Tenant.
 
-package ratelimittest // import "github.com/faustbrian/go-rate-limit/v3/ratelimittest"
+package ratelimittest // import "github.com/faustbrian/go-rate-limit/v4/ratelimittest"
 
 Package ratelimittest provides deterministic clocks, rational reference models,
 fixtures, and reusable cross-backend conformance tests.
@@ -1421,7 +1421,7 @@ func (reference *Reference) Release(ctx context.Context, lease ratelimit.Lease) 
 func (reference *Reference) ReleaseStrict(ctx context.Context, lease ratelimit.Lease) error
     ReleaseStrict releases one lease with context-aware lock acquisition.
 
-package valkey // import "github.com/faustbrian/go-rate-limit/v3/valkey"
+package valkey // import "github.com/faustbrian/go-rate-limit/v4/valkey"
 
 Package valkey provides atomic distributed admission backed by native Valkey.
 Keys use one opaque hash tag, scripts are versioned, and state has bounded TTL.

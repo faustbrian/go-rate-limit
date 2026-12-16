@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	ratelimit "github.com/faustbrian/go-rate-limit/v3"
+	ratelimit "github.com/faustbrian/go-rate-limit/v4"
 )
 
 // MaxPrefixBytes bounds the operator-controlled portion of persisted keys.

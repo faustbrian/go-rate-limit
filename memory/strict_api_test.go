@@ -4,8 +4,8 @@ import (
 	"context"
 	"testing"
 
-	ratelimit "github.com/faustbrian/go-rate-limit/v3"
-	"github.com/faustbrian/go-rate-limit/v3/memory"
+	ratelimit "github.com/faustbrian/go-rate-limit/v4"
+	"github.com/faustbrian/go-rate-limit/v4/memory"
 )
 
 func TestStrictPublicAPIExists(t *testing.T) {

@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"reflect"
 
-	ratelimit "github.com/faustbrian/go-rate-limit/v3"
+	ratelimit "github.com/faustbrian/go-rate-limit/v4"
 )
 
 // Principal is the narrow identity contract required for key derivation.

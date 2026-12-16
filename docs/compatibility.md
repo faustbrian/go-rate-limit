@@ -27,7 +27,14 @@ The remaining known residuals are:
     potentially unbounded disclosure, and direct/joined traversal remain
     beside the bounded `DoStrict` behavior and are not changed here.
 
-The v3 module returns a `go-migrations/v4.Migration` from
+The v4 module returns a `go-migrations/v5.Migration` from
+`postgres.GoMigration` with the same checksum v2 and v3 recorded. Moving from
+v3 replaces `github.com/faustbrian/go-rate-limit/v3` with `/v4` and
+`github.com/faustbrian/go-migrations/v4` with `/v5` together; go-migrations v5
+runs PostgreSQL through a caller-owned `*pgxpool.Pool` and reads ledgers that
+v4 runners wrote without any alignment. Nothing else in the API changes.
+
+The v3 module returned a `go-migrations/v4.Migration` from
 `postgres.GoMigration` with the checksum v2 recorded. Callers must update
 rate-limit and migrations import paths together and complete the
 [ledger name upgrade](https://github.com/faustbrian/go-migrations/blob/v4.0.0/docs/operations.md#ledger-name-upgrade) before the first v4 run. No

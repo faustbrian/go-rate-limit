@@ -1,6 +1,6 @@
 package postgres
 
-import migrations "github.com/faustbrian/go-migrations/v4"
+import migrations "github.com/faustbrian/go-migrations/v5"
 
 // Migration is the portable SQL definition owned by this package.
 type Migration struct {
@@ -31,7 +31,7 @@ CREATE INDEX rate_limit_states_expires_at_idx
 	}
 }
 
-// GoMigration adapts the hand-maintained SchemaMigration to migrations/v4
+// GoMigration adapts the hand-maintained SchemaMigration to migrations/v5
 // with default transaction mode. It does not apply SQL or open a connection;
 // the application owns migration installation and destructive Down use.
 func GoMigration() (migrations.Migration, error) {

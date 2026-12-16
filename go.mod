@@ -1,9 +1,9 @@
-module github.com/faustbrian/go-rate-limit/v3
+module github.com/faustbrian/go-rate-limit/v4
 
 go 1.27.0
 
 require (
-	github.com/faustbrian/go-migrations/v4 v4.0.1
+	github.com/faustbrian/go-migrations/v5 v5.0.0
 	github.com/jackc/pgx/v5 v5.13.0
 	github.com/valkey-io/valkey-go v1.0.80
 	go.opentelemetry.io/otel v1.48.0

@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	migrations "github.com/faustbrian/go-migrations/v4"
-	ratelimit "github.com/faustbrian/go-rate-limit/v3"
+	migrations "github.com/faustbrian/go-migrations/v5"
+	ratelimit "github.com/faustbrian/go-rate-limit/v4"
 	"github.com/jackc/pgx/v5/pgconn"
 )
 

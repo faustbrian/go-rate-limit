@@ -5,14 +5,14 @@
   "modules": [
     {
       "directory": ".",
-      "module_path": "github.com/faustbrian/go-rate-limit/v3",
+      "module_path": "github.com/faustbrian/go-rate-limit/v4",
       "go_version": "1.27.0",
       "packages": [
         {
           "module_directory": ".",
           "directory": ".",
           "name": "ratelimit",
-          "import_path": "github.com/faustbrian/go-rate-limit/v3",
+          "import_path": "github.com/faustbrian/go-rate-limit/v4",
           "kind": "public",
           "production": true,
           "executable": true,
@@ -24,7 +24,7 @@
           "module_directory": ".",
           "directory": "adapters/http",
           "name": "ratelimithttp",
-          "import_path": "github.com/faustbrian/go-rate-limit/v3/adapters/http",
+          "import_path": "github.com/faustbrian/go-rate-limit/v4/adapters/http",
           "kind": "public",
           "production": true,
           "executable": true,
@@ -36,7 +36,7 @@
           "module_directory": ".",
           "directory": "adapters/slog",
           "name": "ratelimitslog",
-          "import_path": "github.com/faustbrian/go-rate-limit/v3/adapters/slog",
+          "import_path": "github.com/faustbrian/go-rate-limit/v4/adapters/slog",
           "kind": "public",
           "production": true,
           "executable": true,
@@ -48,7 +48,7 @@
           "module_directory": ".",
           "directory": "adapters/authentication",
           "name": "ratelimitauthentication",
-          "import_path": "github.com/faustbrian/go-rate-limit/v3/adapters/authentication",
+          "import_path": "github.com/faustbrian/go-rate-limit/v4/adapters/authentication",
           "kind": "public",
           "production": true,
           "executable": true,
@@ -60,7 +60,7 @@
           "module_directory": ".",
           "directory": "adapters/queue",
           "name": "ratelimitqueue",
-          "import_path": "github.com/faustbrian/go-rate-limit/v3/adapters/queue",
+          "import_path": "github.com/faustbrian/go-rate-limit/v4/adapters/queue",
           "kind": "public",
           "production": true,
           "executable": true,
@@ -72,7 +72,7 @@
           "module_directory": ".",
           "directory": "adapters/otel",
           "name": "ratelimitotel",
-          "import_path": "github.com/faustbrian/go-rate-limit/v3/adapters/otel",
+          "import_path": "github.com/faustbrian/go-rate-limit/v4/adapters/otel",
           "kind": "public",
           "production": true,
           "executable": true,
@@ -84,7 +84,7 @@
           "module_directory": ".",
           "directory": "memory",
           "name": "memory",
-          "import_path": "github.com/faustbrian/go-rate-limit/v3/memory",
+          "import_path": "github.com/faustbrian/go-rate-limit/v4/memory",
           "kind": "public",
           "production": true,
           "executable": true,
@@ -96,7 +96,7 @@
           "module_directory": ".",
           "directory": "postgres",
           "name": "postgres",
-          "import_path": "github.com/faustbrian/go-rate-limit/v3/postgres",
+          "import_path": "github.com/faustbrian/go-rate-limit/v4/postgres",
           "kind": "public",
           "production": true,
           "executable": true,
@@ -108,7 +108,7 @@
           "module_directory": ".",
           "directory": "ratelimitrpc",
           "name": "ratelimitrpc",
-          "import_path": "github.com/faustbrian/go-rate-limit/v3/ratelimitrpc",
+          "import_path": "github.com/faustbrian/go-rate-limit/v4/ratelimitrpc",
           "kind": "public",
           "production": true,
           "executable": true,
@@ -120,7 +120,7 @@
           "module_directory": ".",
           "directory": "ratelimittest",
           "name": "ratelimittest",
-          "import_path": "github.com/faustbrian/go-rate-limit/v3/ratelimittest",
+          "import_path": "github.com/faustbrian/go-rate-limit/v4/ratelimittest",
           "kind": "test support",
           "production": false,
           "executable": true,
@@ -132,7 +132,7 @@
           "module_directory": ".",
           "directory": "valkey",
           "name": "valkey",
-          "import_path": "github.com/faustbrian/go-rate-limit/v3/valkey",
+          "import_path": "github.com/faustbrian/go-rate-limit/v4/valkey",
           "kind": "public",
           "production": true,
           "executable": true,
@@ -162,20 +162,20 @@
         ],
         "public_package_identifier": "ratelimit",
         "primary_entry_packages": [
-          "github.com/faustbrian/go-rate-limit/v3"
+          "github.com/faustbrian/go-rate-limit/v4"
         ],
         "package_selection": {
-          "github.com/faustbrian/go-rate-limit/v3": "Use for immutable admission policies, typed decisions and errors, service orchestration, batches, and concurrency-lease contracts.",
-          "github.com/faustbrian/go-rate-limit/v3/adapters/http": "Use for checked net/http middleware driven by StrictService.",
-          "github.com/faustbrian/go-rate-limit/v3/adapters/slog": "Use to adapt bounded strict admission observations to caller-owned slog logging.",
-          "github.com/faustbrian/go-rate-limit/v3/adapters/authentication": "Use to derive bounded hashed rate-limit subjects from validated authentication principals.",
-          "github.com/faustbrian/go-rate-limit/v3/adapters/queue": "Use for checked queue admission middleware driven by StrictService.",
-          "github.com/faustbrian/go-rate-limit/v3/adapters/otel": "Use to adapt bounded strict admission observations to caller-owned OpenTelemetry meters.",
-          "github.com/faustbrian/go-rate-limit/v3/memory": "Use for bounded process-local admission state when limits do not need cross-replica authority.",
-          "github.com/faustbrian/go-rate-limit/v3/postgres": "Use for transactional PostgreSQL-backed admission, concurrency leases, cleanup, and migration ownership.",
-          "github.com/faustbrian/go-rate-limit/v3/ratelimitrpc": "Use for transport-neutral JSON-RPC admission middleware.",
-          "github.com/faustbrian/go-rate-limit/v3/ratelimittest": "Use in tests for deterministic clocks, reference models, and backend conformance.",
-          "github.com/faustbrian/go-rate-limit/v3/valkey": "Use for atomic distributed admission and concurrency leases backed by Valkey."
+          "github.com/faustbrian/go-rate-limit/v4": "Use for immutable admission policies, typed decisions and errors, service orchestration, batches, and concurrency-lease contracts.",
+          "github.com/faustbrian/go-rate-limit/v4/adapters/http": "Use for checked net/http middleware driven by StrictService.",
+          "github.com/faustbrian/go-rate-limit/v4/adapters/slog": "Use to adapt bounded strict admission observations to caller-owned slog logging.",
+          "github.com/faustbrian/go-rate-limit/v4/adapters/authentication": "Use to derive bounded hashed rate-limit subjects from validated authentication principals.",
+          "github.com/faustbrian/go-rate-limit/v4/adapters/queue": "Use for checked queue admission middleware driven by StrictService.",
+          "github.com/faustbrian/go-rate-limit/v4/adapters/otel": "Use to adapt bounded strict admission observations to caller-owned OpenTelemetry meters.",
+          "github.com/faustbrian/go-rate-limit/v4/memory": "Use for bounded process-local admission state when limits do not need cross-replica authority.",
+          "github.com/faustbrian/go-rate-limit/v4/postgres": "Use for transactional PostgreSQL-backed admission, concurrency leases, cleanup, and migration ownership.",
+          "github.com/faustbrian/go-rate-limit/v4/ratelimitrpc": "Use for transport-neutral JSON-RPC admission middleware.",
+          "github.com/faustbrian/go-rate-limit/v4/ratelimittest": "Use in tests for deterministic clocks, reference models, and backend conformance.",
+          "github.com/faustbrian/go-rate-limit/v4/valkey": "Use for atomic distributed admission and concurrency leases backed by Valkey."
         },
         "lifecycle_status": "active",
         "maturity": "stable",
@@ -199,18 +199,18 @@
         },
         "optional_owned_dependencies": [],
         "adapters": [
-          "github.com/faustbrian/go-rate-limit/v3/adapters/authentication",
-          "github.com/faustbrian/go-rate-limit/v3/adapters/http",
-          "github.com/faustbrian/go-rate-limit/v3/adapters/otel",
-          "github.com/faustbrian/go-rate-limit/v3/adapters/queue",
-          "github.com/faustbrian/go-rate-limit/v3/adapters/slog",
-          "github.com/faustbrian/go-rate-limit/v3/ratelimitrpc"
+          "github.com/faustbrian/go-rate-limit/v4/adapters/authentication",
+          "github.com/faustbrian/go-rate-limit/v4/adapters/http",
+          "github.com/faustbrian/go-rate-limit/v4/adapters/otel",
+          "github.com/faustbrian/go-rate-limit/v4/adapters/queue",
+          "github.com/faustbrian/go-rate-limit/v4/adapters/slog",
+          "github.com/faustbrian/go-rate-limit/v4/ratelimitrpc"
         ],
         "companions": [
-          "github.com/faustbrian/go-rate-limit/v3/memory",
-          "github.com/faustbrian/go-rate-limit/v3/postgres",
-          "github.com/faustbrian/go-rate-limit/v3/ratelimittest",
-          "github.com/faustbrian/go-rate-limit/v3/valkey"
+          "github.com/faustbrian/go-rate-limit/v4/memory",
+          "github.com/faustbrian/go-rate-limit/v4/postgres",
+          "github.com/faustbrian/go-rate-limit/v4/ratelimittest",
+          "github.com/faustbrian/go-rate-limit/v4/valkey"
         ],
         "supported_go": {
           "minimum": "1.27.0",
@@ -240,7 +240,7 @@
           "examples": "example_test.go",
           "faq": "docs/faq.md",
           "changelog": "CHANGELOG.md",
-          "pkg_go_dev": "https://pkg.go.dev/github.com/faustbrian/go-rate-limit/v3",
+          "pkg_go_dev": "https://pkg.go.dev/github.com/faustbrian/go-rate-limit/v4",
           "ecosystem_index": "https://github.com/faustbrian/go-library-tools/blob/v1.8.4/docs/ecosystem/README.md"
         },
         "known_good_compatibility_sets": [],
@@ -253,7 +253,7 @@
       "version": "3.1.0",
       "tag_prefix": "v",
       "owned_dependencies": [
-        "github.com/faustbrian/go-migrations/v4"
+        "github.com/faustbrian/go-migrations/v5"
       ],
       "reverse_owned_dependencies": [
         "github.com/faustbrian/go-service/integration/adoption",
