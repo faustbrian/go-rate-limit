@@ -190,12 +190,15 @@ func strictValkeyPredispatchCategory(ctx context.Context, err error) error {
 	if err := strictContext(ctx); err != nil {
 		return err
 	}
+	//glippy:ignore sentinel-error-comparison -- strict dispatch accepts only the direct cancellation sentinel.
 	if err == context.Canceled { //nolint:errorlint // Strict dispatch accepts only the direct cancellation sentinel.
 		return ratelimit.CanceledOutcome()
 	}
+	//glippy:ignore sentinel-error-comparison -- strict dispatch accepts only the direct deadline sentinel.
 	if err == context.DeadlineExceeded { //nolint:errorlint // Strict dispatch accepts only the direct deadline sentinel.
 		return ratelimit.DeadlineOutcome()
 	}
+	//glippy:ignore error-type-assertion -- strict dispatch accepts only a direct declared BackendError.
 	if backendErr, ok := err.(*ratelimit.BackendError); ok { //nolint:errorlint // Strict dispatch accepts only a direct declared BackendError.
 		if backendErr == nil {
 			return ratelimit.ErrUnavailable
@@ -205,10 +208,13 @@ func strictValkeyPredispatchCategory(ctx context.Context, err error) error {
 		}
 		return backendErr
 	}
+	//glippy:ignore sentinel-error-comparison -- strict dispatch accepts only the direct rejection sentinel.
 	if err == ratelimit.ErrRejected { //nolint:errorlint // Strict dispatch accepts only the direct rejection sentinel.
 		return err
 	}
+	//glippy:ignore sentinel-error-comparison -- strict dispatch accepts only direct safe sentinels.
 	if err == ratelimit.ErrOverflow || err == ratelimit.ErrCorrupt || //nolint:errorlint // Strict dispatch accepts only direct safe sentinels.
+		//glippy:ignore sentinel-error-comparison -- strict dispatch accepts only direct safe sentinels.
 		err == ratelimit.ErrUnsupported || err == ratelimit.ErrLeaseNotFound || err == ratelimit.ErrLeaseNotOwned { //nolint:errorlint // Strict dispatch accepts only direct safe sentinels.
 		return err
 	}
@@ -321,6 +327,7 @@ func strictNil(value any) bool {
 		return true
 	}
 	current := reflect.ValueOf(value)
+	//glippy:ignore missing-enum-switch-case -- only nil-capable kinds matter; the default covers the rest.
 	switch current.Kind() {
 	case reflect.Chan, reflect.Func, reflect.Interface, reflect.Map, reflect.Pointer, reflect.Slice:
 		return current.IsNil()
