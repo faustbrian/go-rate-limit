@@ -206,15 +206,29 @@ func TestGoMigrationsV5InstallsFreshDatabase(t *testing.T) {
 		t.Fatalf("Up() error = %v", err)
 	}
 	records := result.Records()
-	if len(records) != 1 || records[0].Version() != 1 || records[0].Checksum() != migration.Checksum() {
-		t.Fatalf("Up() records = %+v, want migration 1", records)
+	if len(records) != 1 {
+		t.Fatalf("Up() applied %d migrations, want 1", len(records))
 	}
-	var table string
-	if err := pool.QueryRow(ctx, "SELECT to_regclass('rate_limit_states')::text").Scan(&table); err != nil {
-		t.Fatalf("look up table: %v", err)
+	var (
+		name, checksum, kind string
+		dirty, finished      bool
+	)
+	if err := pool.QueryRow(ctx, `SELECT name, checksum, kind, dirty, finished_at IS NOT NULL
+		FROM public.migrations WHERE version = 1`).Scan(&name, &checksum, &kind, &dirty, &finished); err != nil {
+		t.Fatalf("read ledger row: %v", err)
 	}
-	if table != "rate_limit_states" {
-		t.Fatalf("table = %q, want rate_limit_states", table)
+	want := v4LedgerRows[0]
+	if name != want.name || checksum != want.checksum || kind != "migration" || dirty || !finished {
+		t.Fatalf("ledger row = %s/%s/%s dirty=%t finished=%t, want %s/%s/migration clean and finished",
+			name, checksum, kind, dirty, finished, want.name, want.checksum)
+	}
+	var table, index string
+	if err := pool.QueryRow(ctx, `SELECT to_regclass('rate_limit_states')::text,
+		to_regclass('rate_limit_states_expires_at_idx')::text`).Scan(&table, &index); err != nil {
+		t.Fatalf("look up schema objects: %v", err)
+	}
+	if table != "rate_limit_states" || index != "rate_limit_states_expires_at_idx" {
+		t.Fatalf("schema objects = %q, %q, want the table and its expires_at index", table, index)
 	}
 	if acquired := pool.Stat().AcquiredConns(); acquired != 0 {
 		t.Fatalf("%d pool connections still leased after Up", acquired)
