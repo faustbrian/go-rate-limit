@@ -7,14 +7,20 @@ versioning after v1.0.0.
 
 ### Changed
 
-- Move the module to `github.com/faustbrian/go-rate-limit/v4` and adopt
-  `go-migrations/v5`. `postgres.GoMigration` returns a v5 migration with the
-  same version, name, transaction mode, SQL and checksum, so ledgers written
-  by go-migrations v4 runners stay valid and need no alignment. Migration:
-  replace `github.com/faustbrian/go-rate-limit/v3` with `/v4` and
-  `github.com/faustbrian/go-migrations/v4` with `/v5` in imports, and build the
-  go-migrations backend from a dedicated `*pgxpool.Pool` as the go-migrations
-  v5 notes describe. No other API changes.
+- Move the module to `github.com/faustbrian/go-rate-limit/v4` and the
+  PostgreSQL and Valkey backends into nested modules,
+  `github.com/faustbrian/go-rate-limit/postgres/v4` and
+  `github.com/faustbrian/go-rate-limit/valkey/v4`, released with `postgres/v`
+  and `valkey/v` tags. The root module no longer requires pgx, valkey-go or
+  go-migrations. Migration: replace `go-rate-limit/v3/postgres` with
+  `go-rate-limit/postgres/v4`, `go-rate-limit/v3/valkey` with
+  `go-rate-limit/valkey/v4`, and every other `go-rate-limit/v3` path with
+  `go-rate-limit/v4`; see the [compatibility guide](docs/compatibility.md).
+- Adopt `go-migrations/v5` in the PostgreSQL backend. `GoMigration` returns a
+  v5 migration with the same version, name, transaction mode, SQL and
+  checksum, so ledgers written by go-migrations v4 runners stay valid and need
+  no alignment. Replace `github.com/faustbrian/go-migrations/v4` with `/v5`
+  and build the go-migrations backend from a dedicated `*pgxpool.Pool`.
 
 ## 3.1.0 - 2026-12-15
 

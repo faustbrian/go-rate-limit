@@ -1048,7 +1048,7 @@ func (store *Store) Sweep(now time.Time, idleFor time.Duration) (int, error)
     callers own scheduling and clock choice, and Close makes subsequent sweeps
     fail.
 
-package postgres // import "github.com/faustbrian/go-rate-limit/v4/postgres"
+package postgres // import "github.com/faustbrian/go-rate-limit/postgres/v4"
 
 Package postgres provides transactional admission backed by PostgreSQL and
 pgx. It is intended for coordination-heavy workloads, not as the default
@@ -1421,7 +1421,7 @@ func (reference *Reference) Release(ctx context.Context, lease ratelimit.Lease) 
 func (reference *Reference) ReleaseStrict(ctx context.Context, lease ratelimit.Lease) error
     ReleaseStrict releases one lease with context-aware lock acquisition.
 
-package valkey // import "github.com/faustbrian/go-rate-limit/v4/valkey"
+package valkey // import "github.com/faustbrian/go-rate-limit/valkey/v4"
 
 Package valkey provides atomic distributed admission backed by native Valkey.
 Keys use one opaque hash tag, scripts are versioned, and state has bounded TTL.

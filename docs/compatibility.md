@@ -27,12 +27,24 @@ The remaining known residuals are:
     potentially unbounded disclosure, and direct/joined traversal remain
     beside the bounded `DoStrict` behavior and are not changed here.
 
-The v4 module returns a `go-migrations/v5.Migration` from
-`postgres.GoMigration` with the same checksum v2 and v3 recorded. Moving from
-v3 replaces `github.com/faustbrian/go-rate-limit/v3` with `/v4` and
-`github.com/faustbrian/go-migrations/v4` with `/v5` together; go-migrations v5
-runs PostgreSQL through a caller-owned `*pgxpool.Pool` and reads ledgers that
-v4 runners wrote without any alignment. Nothing else in the API changes.
+Version 4 moves the PostgreSQL and Valkey backends into nested modules, so
+the root module no longer requires pgx, valkey-go or go-migrations. Moving
+from v3 changes these import paths:
+
+| v3 | v4 |
+| --- | --- |
+| `github.com/faustbrian/go-rate-limit/v3` | `github.com/faustbrian/go-rate-limit/v4` |
+| `github.com/faustbrian/go-rate-limit/v3/postgres` | `github.com/faustbrian/go-rate-limit/postgres/v4` |
+| `github.com/faustbrian/go-rate-limit/v3/valkey` | `github.com/faustbrian/go-rate-limit/valkey/v4` |
+| `github.com/faustbrian/go-rate-limit/v3/<other>` | `github.com/faustbrian/go-rate-limit/v4/<other>` |
+
+Each backend is released with its own `postgres/v4.x.y` or `valkey/v4.x.y`
+tag; add the backend module beside the root with `go get`. The PostgreSQL
+backend's `GoMigration` now returns a `go-migrations/v5.Migration` with the
+same checksum v2 and v3 recorded, so replace `go-migrations/v4` with `/v5`
+together; go-migrations v5 runs PostgreSQL through a caller-owned
+`*pgxpool.Pool` and reads ledgers that v4 runners wrote without any
+alignment. Package names and every other API stay the same.
 
 The v3 module returned a `go-migrations/v4.Migration` from
 `postgres.GoMigration` with the checksum v2 recorded. Callers must update

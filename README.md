@@ -136,6 +136,9 @@ cluster-wide limit.
 
 ## Five-minute Valkey quickstart
 
+The Valkey backend is its own module, so install it beside the root:
+`go get github.com/faustbrian/go-rate-limit/valkey/v4`.
+
     client, _ := valkeygo.NewClient(valkeygo.ClientOption{
         InitAddress: []string{"127.0.0.1:6379"},
     })
@@ -155,8 +158,13 @@ from NOSCRIPT through valkey-go, and state has a bounded TTL.
 
 - Root: policy, request, decision, error, batch, service, and lease contracts.
 - memory: bounded sharded process-local backend.
-- valkey: native valkey-go scripts and cluster-safe keys.
-- postgres: native pgx transactions, cleanup, and migrations ownership.
+- valkey (`github.com/faustbrian/go-rate-limit/valkey/v4`, nested module):
+  native valkey-go scripts and cluster-safe keys.
+- postgres (`github.com/faustbrian/go-rate-limit/postgres/v4`, nested module):
+  native pgx transactions, cleanup, and migrations ownership.
+
+The root module requires neither pgx, valkey-go nor go-migrations; only an
+application that imports a backend module pulls its driver.
 - adapters/http and adapters/queue: strict inbound adapters; ratelimitrpc
   remains the supported JSON-RPC integration.
 - adapters/authentication: strict authentication-compatible principal adapter.

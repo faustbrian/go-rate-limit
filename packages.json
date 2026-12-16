@@ -87,10 +87,10 @@
       "build_tags": []
     },
     {
-      "module_directory": ".",
-      "directory": "postgres",
+      "module_directory": "postgres",
+      "directory": ".",
       "name": "postgres",
-      "import_path": "github.com/faustbrian/go-rate-limit/v4/postgres",
+      "import_path": "github.com/faustbrian/go-rate-limit/postgres/v4",
       "kind": "public",
       "production": true,
       "executable": true,
@@ -123,10 +123,10 @@
       "build_tags": []
     },
     {
-      "module_directory": ".",
-      "directory": "valkey",
+      "module_directory": "valkey",
+      "directory": ".",
       "name": "valkey",
-      "import_path": "github.com/faustbrian/go-rate-limit/v4/valkey",
+      "import_path": "github.com/faustbrian/go-rate-limit/valkey/v4",
       "kind": "public",
       "production": true,
       "executable": true,

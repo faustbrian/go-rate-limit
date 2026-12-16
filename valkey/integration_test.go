@@ -14,7 +14,7 @@ import (
 
 	ratelimit "github.com/faustbrian/go-rate-limit/v4"
 	"github.com/faustbrian/go-rate-limit/v4/ratelimittest"
-	"github.com/faustbrian/go-rate-limit/v4/valkey"
+	"github.com/faustbrian/go-rate-limit/valkey/v4"
 	valkeygo "github.com/valkey-io/valkey-go"
 )
 

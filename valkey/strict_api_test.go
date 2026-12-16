@@ -4,7 +4,7 @@ import (
 	"testing"
 
 	ratelimit "github.com/faustbrian/go-rate-limit/v4"
-	"github.com/faustbrian/go-rate-limit/v4/valkey"
+	"github.com/faustbrian/go-rate-limit/valkey/v4"
 )
 
 func TestStrictPublicAPIExists(t *testing.T) {
