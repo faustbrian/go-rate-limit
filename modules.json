@@ -221,7 +221,7 @@
           "release": "not-started"
         }
       },
-      "version": "3.1.0",
+      "version": "4.0.0",
       "tag_prefix": "v",
       "owned_dependencies": [],
       "reverse_owned_dependencies": [
@@ -269,7 +269,7 @@
       "family_label": "Resilience",
       "family_description": "Explicit admission, isolation, retry, amplification, and failure policies.",
       "family_order": 5,
-      "version": "unreleased",
+      "version": "4.0.0",
       "tag_prefix": "postgres/v",
       "owned_dependencies": [
         "github.com/faustbrian/go-rate-limit/v4",
@@ -402,7 +402,7 @@
       "family_label": "Resilience",
       "family_description": "Explicit admission, isolation, retry, amplification, and failure policies.",
       "family_order": 5,
-      "version": "unreleased",
+      "version": "4.0.0",
       "tag_prefix": "valkey/v",
       "owned_dependencies": [
         "github.com/faustbrian/go-rate-limit/v4"

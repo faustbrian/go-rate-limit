@@ -2,24 +2,25 @@
 
 [Documentation index](README.md)
 
-The current major is v3. The adapters are packages in
-`github.com/faustbrian/go-rate-limit/v3`; they have no independent module, tag,
-or release version.
+The current major is v4. This guide covers the move from v2 to the strict
+API, and [compatibility](compatibility.md) covers v3 to v4. The adapters are
+packages in `github.com/faustbrian/go-rate-limit/v4`; they have no independent
+module, tag, or release version.
 
 ```sh
-go get github.com/faustbrian/go-rate-limit/v3@latest
+go get github.com/faustbrian/go-rate-limit/v4@latest
 ```
 
 Import the root API and selected successor packages from that same module:
 
 ```go
 import (
-	ratelimit "github.com/faustbrian/go-rate-limit/v3"
-	ratelimitauthentication "github.com/faustbrian/go-rate-limit/v3/adapters/authentication"
-	ratelimithttp "github.com/faustbrian/go-rate-limit/v3/adapters/http"
-	ratelimitotel "github.com/faustbrian/go-rate-limit/v3/adapters/otel"
-	ratelimitqueue "github.com/faustbrian/go-rate-limit/v3/adapters/queue"
-	ratelimitslog "github.com/faustbrian/go-rate-limit/v3/adapters/slog"
+	ratelimit "github.com/faustbrian/go-rate-limit/v4"
+	ratelimitauthentication "github.com/faustbrian/go-rate-limit/v4/adapters/authentication"
+	ratelimithttp "github.com/faustbrian/go-rate-limit/v4/adapters/http"
+	ratelimitotel "github.com/faustbrian/go-rate-limit/v4/adapters/otel"
+	ratelimitqueue "github.com/faustbrian/go-rate-limit/v4/adapters/queue"
+	ratelimitslog "github.com/faustbrian/go-rate-limit/v4/adapters/slog"
 )
 ```
 
