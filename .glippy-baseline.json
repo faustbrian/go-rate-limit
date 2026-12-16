@@ -30,6 +30,13 @@
       "count": 1
     },
     {
+      "rule_id": "context/no-background",
+      "path": "adapters/otel/observer.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "8ea52d3aa54dd0771c411c4e121aba59096ace803c2d4f147025e7a3df95f58b",
+      "count": 1
+    },
+    {
       "rule_id": "missing-enum-switch-case",
       "path": "adapters/otel/observer.go",
       "message_key": "missing-cases",
@@ -48,6 +55,13 @@
       "path": "adapters/queue/middleware.go",
       "message_key": "missing-cases",
       "source_fingerprint": "833430554fde18487d369a0f14f7d0306b6c3a292a49784df2ddd055f7259a78",
+      "count": 1
+    },
+    {
+      "rule_id": "context/no-background",
+      "path": "adapters/slog/observer.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "8ea52d3aa54dd0771c411c4e121aba59096ace803c2d4f147025e7a3df95f58b",
       "count": 1
     },
     {
@@ -196,6 +210,27 @@
       "message_key": "resource-not-closed",
       "source_fingerprint": "c98ce8599eaf893d9a22ec4000ae457a596e6e1e6759e21bc0d0f95110ae831f",
       "count": 1
+    },
+    {
+      "rule_id": "context/no-background",
+      "path": "ratelimittest/conformance.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "1c4843b6edd951e7106d680110f6fb123e6f854f1cfa7d6fe198a58bdeafeb6c",
+      "count": 7
+    },
+    {
+      "rule_id": "context/no-background",
+      "path": "ratelimittest/conformance.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "524ac4b2e9201b1fa61bf8f3970b3bb0badb0479efade5d9e55d1798727f0bfb",
+      "count": 4
+    },
+    {
+      "rule_id": "context/no-background",
+      "path": "ratelimittest/conformance.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "cf5bf96d89087475307a344530f503ad4d9f22918b987404025cc54a05bc0a21",
+      "count": 8
     },
     {
       "rule_id": "missing-enum-switch-case",
