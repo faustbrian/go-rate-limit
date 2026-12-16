@@ -79,6 +79,20 @@
       "count": 2
     },
     {
+      "rule_id": "nil-flow",
+      "path": "state_test.go",
+      "message_key": "nil-map-write",
+      "source_fingerprint": "be686a8526e3cb9ff7b17cb534fe7e3089dfcc19a7926310f534d598febde2cd",
+      "count": 1
+    },
+    {
+      "rule_id": "nil-flow",
+      "path": "state_test.go",
+      "message_key": "nil-map-write",
+      "source_fingerprint": "f2b85fc44e778228bdfb82b853796f1944e30bc0e6a907924192542e9a48ef7a",
+      "count": 1
+    },
+    {
       "rule_id": "error-type-assertion",
       "path": "strict.go",
       "message_key": "error-type-assertion",
