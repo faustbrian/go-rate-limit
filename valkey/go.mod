@@ -3,7 +3,7 @@ module github.com/faustbrian/go-rate-limit/valkey/v4
 go 1.27.0
 
 require (
-	github.com/faustbrian/go-rate-limit/v4 v4.0.0-20261216020509-959f495e3072
+	github.com/faustbrian/go-rate-limit/v4 v4.0.0
 	github.com/valkey-io/valkey-go v1.0.80
 )
 
