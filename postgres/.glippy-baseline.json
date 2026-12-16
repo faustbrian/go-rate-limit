@@ -37,10 +37,38 @@
       "count": 1
     },
     {
+      "rule_id": "context/no-background",
+      "path": "lease.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "5d0613bbfb14d4b55f81d7dc0090ac269afe7af43ac86e07fb5c02e9fdebc773",
+      "count": 1
+    },
+    {
+      "rule_id": "context/no-background",
+      "path": "lease.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "722713bafb9cd3429fab6b357d9ace79d1979685620f9c3d383d20cb300fc3e3",
+      "count": 1
+    },
+    {
+      "rule_id": "context/no-background",
+      "path": "lease.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "cc6ddf6a399f0e8a95649ad9187d39f979ccaa22b13e9d5cdb7e18828217e47e",
+      "count": 2
+    },
+    {
       "rule_id": "nil-flow",
       "path": "lease.go",
       "message_key": "nil-dereference",
       "source_fingerprint": "2ab4a860666f415007e3dc6c36987f668625ae5fe8c9a52fddfb296d97d82b40",
+      "count": 1
+    },
+    {
+      "rule_id": "context/no-background",
+      "path": "native.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "026dd0001f018ec79749cd5ed267ce81a800961ec9a24e56ef1e50d6a696c9b0",
       "count": 1
     },
     {
@@ -93,6 +121,13 @@
       "count": 1
     },
     {
+      "rule_id": "context/no-background",
+      "path": "strict.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "23b05e49ab6ac72f9a93d1471e1bca8ff5aa391c79bbcbe03186aa893bba77f5",
+      "count": 1
+    },
+    {
       "rule_id": "error-type-assertion",
       "path": "strict.go",
       "message_key": "error-type-assertion",
@@ -104,6 +139,13 @@
       "path": "strict.go",
       "message_key": "error-type-assertion",
       "source_fingerprint": "960b67f6ef7cf4e0c4c667f3dda0ef9317b127d8ac3b4f747eb6313da83a4b93",
+      "count": 1
+    },
+    {
+      "rule_id": "lifecycle/no-process-control",
+      "path": "strict.go",
+      "message_key": "noprocesscontrol",
+      "source_fingerprint": "4ee051957b5f998c75961825324a39aa572de948a109afbd290a5cf12b5c5d3e",
       "count": 1
     },
     {
