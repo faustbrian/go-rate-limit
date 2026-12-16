@@ -3,8 +3,8 @@ package postgres_test
 import (
 	"testing"
 
-	ratelimit "github.com/faustbrian/go-rate-limit/v4"
 	"github.com/faustbrian/go-rate-limit/postgres/v4"
+	ratelimit "github.com/faustbrian/go-rate-limit/v4"
 )
 
 func TestStrictPublicAPIExists(t *testing.T) {

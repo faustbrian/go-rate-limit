@@ -180,9 +180,9 @@
           "github.com/faustbrian/go-rate-limit/v4/ratelimitrpc"
         ],
         "companions": [
+          "github.com/faustbrian/go-rate-limit/postgres/v4",
           "github.com/faustbrian/go-rate-limit/v4/memory",
           "github.com/faustbrian/go-rate-limit/v4/ratelimittest",
-          "github.com/faustbrian/go-rate-limit/postgres/v4",
           "github.com/faustbrian/go-rate-limit/valkey/v4"
         ],
         "supported_go": {
@@ -355,9 +355,7 @@
         },
         "optional_owned_dependencies": [],
         "adapters": [],
-        "companions": [
-          "github.com/faustbrian/go-rate-limit/v4"
-        ],
+        "companions": [],
         "supported_go": {
           "minimum": "1.27.0",
           "tested": [
@@ -489,9 +487,7 @@
         },
         "optional_owned_dependencies": [],
         "adapters": [],
-        "companions": [
-          "github.com/faustbrian/go-rate-limit/v4"
-        ],
+        "companions": [],
         "supported_go": {
           "minimum": "1.27.0",
           "tested": [

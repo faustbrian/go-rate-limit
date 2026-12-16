@@ -4,7 +4,7 @@ go 1.27.0
 
 require (
 	github.com/faustbrian/go-migrations/v5 v5.0.0
-	github.com/faustbrian/go-rate-limit/v4 v4.0.0
+	github.com/faustbrian/go-rate-limit/v4 v4.0.0-20261216020509-959f495e3072
 	github.com/jackc/pgx/v5 v5.13.0
 )
 
@@ -15,5 +15,3 @@ require (
 	golang.org/x/sync v0.25.0 // indirect
 	golang.org/x/text v0.45.0 // indirect
 )
-
-replace github.com/faustbrian/go-rate-limit/v4 => ../

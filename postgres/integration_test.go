@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	ratelimit "github.com/faustbrian/go-rate-limit/v4"
 	"github.com/faustbrian/go-rate-limit/postgres/v4"
+	ratelimit "github.com/faustbrian/go-rate-limit/v4"
 	"github.com/faustbrian/go-rate-limit/v4/ratelimittest"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
