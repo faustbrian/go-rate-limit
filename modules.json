@@ -272,8 +272,8 @@
       "version": "4.0.0",
       "tag_prefix": "postgres/v",
       "owned_dependencies": [
-        "github.com/faustbrian/go-rate-limit/v4",
-        "github.com/faustbrian/go-migrations/v5"
+        "github.com/faustbrian/go-migrations/v5",
+        "github.com/faustbrian/go-rate-limit/v4"
       ],
       "reverse_owned_dependencies": [],
       "external_runtime_dependencies": [
@@ -370,8 +370,8 @@
         ],
         "supported_protocols": [],
         "documentation": {
-          "readme": "README.md",
-          "api": "docs/api.md",
+          "readme": "postgres/README.md",
+          "api": "docs/backends.md",
           "adoption": "docs/strict-migration.md",
           "security": "docs/security.md",
           "compatibility": "docs/compatibility.md",
@@ -502,8 +502,8 @@
         ],
         "supported_protocols": [],
         "documentation": {
-          "readme": "README.md",
-          "api": "docs/api.md",
+          "readme": "valkey/README.md",
+          "api": "docs/backends.md",
           "adoption": "docs/strict-migration.md",
           "security": "docs/security.md",
           "compatibility": "docs/compatibility.md",

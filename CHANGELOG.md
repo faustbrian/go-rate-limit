@@ -21,6 +21,9 @@ versioning after v1.0.0.
   checksum, so ledgers written by go-migrations v4 runners stay valid and need
   no alignment. Replace `github.com/faustbrian/go-migrations/v4` with `/v5`
   and build the go-migrations backend from a dedicated `*pgxpool.Pool`.
+- The `adapters/otel` instrumentation scope follows the module major and is
+  now `github.com/faustbrian/go-rate-limit/v4/adapters/otel`; update
+  dashboards and views that select the v3 scope.
 
 ## 3.1.0 - 2026-12-15
 

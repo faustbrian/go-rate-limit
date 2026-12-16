@@ -177,3 +177,46 @@ func openAdoptionDatabase(ctx context.Context, t *testing.T, url string) *pgxpoo
 	t.Cleanup(pool.Close)
 	return pool
 }
+
+// A fresh database gets migration 1 from the go-migrations v5 backend, and the
+// runner returns every pool connection it leased.
+func TestGoMigrationsV5InstallsFreshDatabase(t *testing.T) {
+	url := os.Getenv("POSTGRES_URL")
+	if url == "" {
+		t.Skip("POSTGRES_URL is not set")
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
+	defer cancel()
+	pool := openAdoptionDatabase(ctx, t, url)
+
+	migration, err := ratelimitpostgres.GoMigration()
+	if err != nil {
+		t.Fatalf("GoMigration() error = %v", err)
+	}
+	backend, err := migrationspostgres.New(pool)
+	if err != nil {
+		t.Fatalf("migrationspostgres.New() error = %v", err)
+	}
+	runner, err := migrations.NewRunner(adoptionSource{migration}, backend)
+	if err != nil {
+		t.Fatalf("migrations.NewRunner() error = %v", err)
+	}
+	result, err := runner.Up(ctx)
+	if err != nil {
+		t.Fatalf("Up() error = %v", err)
+	}
+	records := result.Records()
+	if len(records) != 1 || records[0].Version() != 1 || records[0].Checksum() != migration.Checksum() {
+		t.Fatalf("Up() records = %+v, want migration 1", records)
+	}
+	var table string
+	if err := pool.QueryRow(ctx, "SELECT to_regclass('rate_limit_states')::text").Scan(&table); err != nil {
+		t.Fatalf("look up table: %v", err)
+	}
+	if table != "rate_limit_states" {
+		t.Fatalf("table = %q, want rate_limit_states", table)
+	}
+	if acquired := pool.Stat().AcquiredConns(); acquired != 0 {
+		t.Fatalf("%d pool connections still leased after Up", acquired)
+	}
+}

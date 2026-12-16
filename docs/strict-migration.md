@@ -41,8 +41,9 @@ The HTTP and queue adapters take a `*ratelimit.StrictService` built from a
 instead of taking a `*ratelimit.Service` and returning a plain wrapper;
 `ratelimittelemetry.NewStrict` becomes `ratelimitotel.New`. Successors own their named Go types, so reflection identity and type
 assertions change at migration. The OTel instrumentation scope follows the
-module major and is now `github.com/faustbrian/go-rate-limit/v3/adapters/otel`;
-update dashboards and views that select an earlier scope. `adapters/otel` also
+module major: it was `github.com/faustbrian/go-rate-limit/v3/adapters/otel` in
+v3 and is `github.com/faustbrian/go-rate-limit/v4/adapters/otel` in v4; update
+dashboards and views that select an earlier scope. `adapters/otel` also
 records the `rate_limit.error.kind` attribute, which `ratelimittelemetry` did
 not, so series split by error kind; update attribute allowlists and
 exact-series queries. `adapters/slog` reports `outcome_unknown`, `canceled`,
@@ -51,8 +52,10 @@ exact-series queries. `adapters/slog` reports `outcome_unknown`, `canceled`,
 rejection; update queries and alerts that match `error_kind="internal"`.
 `ratelimitauthentication.Key(nil)` fails with `ErrInvalidPolicy`, where
 `ratelimitprincipal.Key(nil)` failed with `ErrInvalidKey`. The PostgreSQL
-`GoMigration` returns a `go-migrations/v4` migration with the same checksum;
-complete the [ledger name upgrade](https://github.com/faustbrian/go-migrations/blob/v4.0.0/docs/operations.md#ledger-name-upgrade) before the first v4 run.
+`GoMigration` returned a `go-migrations/v4` migration in v3 and returns a
+`go-migrations/v5` migration in v4, with the same checksum; coming from v2,
+complete the [ledger name upgrade](https://github.com/faustbrian/go-migrations/blob/v4.0.0/docs/operations.md#ledger-name-upgrade) before the first go-migrations
+v4 or v5 run.
 
 `ratelimitrpc` remains supported and is not deprecated. A JSON-RPC successor
 and its protocol/type redesign are deferred. `memory` also keeps its current

@@ -10,7 +10,9 @@ beside the strict APIs.
 
 The remaining known residuals are:
 
-1. The root-v1 pgx and OpenTelemetry dependency bundles remain intentional.
+1. The root-v1 pgx and OpenTelemetry dependency bundles remain intentional in
+   v1. From v4 the root module carries only OpenTelemetry; pgx, valkey-go and
+   go-migrations live in the nested backend modules.
 2. Generic `go-retry/retryadapter` remains a supported path.
 3. `ratelimitrpc` naming and semantic redesign are deferred.
 4. Released `go-retry/retryhttp` permissive validation and cause formatting
@@ -44,13 +46,16 @@ backend's `GoMigration` now returns a `go-migrations/v5.Migration` with the
 same checksum v2 and v3 recorded, so replace `go-migrations/v4` with `/v5`
 together; go-migrations v5 runs PostgreSQL through a caller-owned
 `*pgxpool.Pool` and reads ledgers that v4 runners wrote without any
-alignment. Package names and every other API stay the same.
+alignment. The `adapters/otel` instrumentation scope follows the module major
+and becomes `github.com/faustbrian/go-rate-limit/v4/adapters/otel`; update
+dashboards and views that select the v3 scope. Package names and every other
+API stay the same.
 
 The v3 module returned a `go-migrations/v4.Migration` from
 `postgres.GoMigration` with the checksum v2 recorded. Callers must update
 rate-limit and migrations import paths together and complete the
-[ledger name upgrade](https://github.com/faustbrian/go-migrations/blob/v4.0.0/docs/operations.md#ledger-name-upgrade) before the first v4 run. No
-`adapters/jsonrpc` package, nested module, or independent successor tag is
-part of this release.
+[ledger name upgrade](https://github.com/faustbrian/go-migrations/blob/v4.0.0/docs/operations.md#ledger-name-upgrade) before the first go-migrations v4
+run. v3 had no `adapters/jsonrpc` package, nested module, or independent
+successor tag; v4 adds the nested backend modules described above.
 
 Continue with [Concepts and API](api.md).

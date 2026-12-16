@@ -162,14 +162,14 @@ from NOSCRIPT through valkey-go, and state has a bounded TTL.
   native valkey-go scripts and cluster-safe keys.
 - postgres (`github.com/faustbrian/go-rate-limit/postgres/v4`, nested module):
   native pgx transactions, cleanup, and migrations ownership.
-
-The root module requires neither pgx, valkey-go nor go-migrations; only an
-application that imports a backend module pulls its driver.
 - adapters/http and adapters/queue: strict inbound adapters; ratelimitrpc
   remains the supported JSON-RPC integration.
 - adapters/authentication: strict authentication-compatible principal adapter.
 - adapters/slog and adapters/otel: bounded slog and OpenTelemetry observations.
 - ratelimittest: deterministic clocks, reference models, and conformance.
+
+The root module requires neither pgx, valkey-go nor go-migrations; only an
+application that imports a backend module pulls its driver.
 
 ## Documentation
 
