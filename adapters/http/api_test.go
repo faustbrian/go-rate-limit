@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	ratelimit "github.com/faustbrian/go-rate-limit/v3"
-	ratelimithttp "github.com/faustbrian/go-rate-limit/v3/adapters/http"
+	ratelimit "github.com/faustbrian/go-rate-limit/v4"
+	ratelimithttp "github.com/faustbrian/go-rate-limit/v4/adapters/http"
 )
 
 func TestPublicAPIExists(t *testing.T) {

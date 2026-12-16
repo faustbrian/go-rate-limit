@@ -4,8 +4,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/faustbrian/go-rate-limit/v3/memory"
-	"github.com/faustbrian/go-rate-limit/v3/ratelimittest"
+	"github.com/faustbrian/go-rate-limit/v4/memory"
+	"github.com/faustbrian/go-rate-limit/v4/ratelimittest"
 )
 
 func TestMemoryMatchesReferenceModels(t *testing.T) {

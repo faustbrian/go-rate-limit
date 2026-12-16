@@ -7,7 +7,7 @@ import (
 	"reflect"
 	"time"
 
-	ratelimit "github.com/faustbrian/go-rate-limit/v3"
+	ratelimit "github.com/faustbrian/go-rate-limit/v4"
 )
 
 // AdmitStrict uses context-interruptible shard locking and rechecks cancellation

@@ -2,7 +2,7 @@
 
 [Documentation index](README.md)
 
-New callers use `github.com/faustbrian/go-rate-limit/v3/adapters/http`. Construct
+New callers use `github.com/faustbrian/go-rate-limit/v4/adapters/http`. Construct
 the middleware with a `*ratelimit.StrictService`, then use its checked `Wrap`
 method:
 

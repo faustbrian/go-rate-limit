@@ -12,9 +12,9 @@ import (
 	"testing"
 	"time"
 
-	ratelimit "github.com/faustbrian/go-rate-limit/v3"
-	"github.com/faustbrian/go-rate-limit/v3/ratelimittest"
-	"github.com/faustbrian/go-rate-limit/v3/valkey"
+	ratelimit "github.com/faustbrian/go-rate-limit/v4"
+	"github.com/faustbrian/go-rate-limit/v4/ratelimittest"
+	"github.com/faustbrian/go-rate-limit/valkey/v4"
 	valkeygo "github.com/valkey-io/valkey-go"
 )
 

@@ -5,7 +5,7 @@ import (
 	"errors"
 	"testing"
 
-	ratelimit "github.com/faustbrian/go-rate-limit/v3"
+	ratelimit "github.com/faustbrian/go-rate-limit/v4"
 )
 
 func TestBatchDocumentsPerItemAtomicity(t *testing.T) {

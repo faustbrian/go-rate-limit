@@ -1,4 +1,4 @@
-package ratelimit // import "github.com/faustbrian/go-rate-limit/v3"
+package ratelimit // import "github.com/faustbrian/go-rate-limit/v4"
 
 Package ratelimit defines transport-neutral admission policies, requests,
 decisions, observations, batching, and concurrency leases.
@@ -685,10 +685,10 @@ type Subject struct {
 }
     Subject is a typed identity input used only to derive a bounded Key.
 
-package ratelimithttp // import "github.com/faustbrian/go-rate-limit/v3/adapters/http"
+package ratelimithttp // import "github.com/faustbrian/go-rate-limit/v4/adapters/http"
 
 Package ratelimithttp provides strict inbound HTTP rate-limit middleware at
-github.com/faustbrian/go-rate-limit/v3/adapters/http.
+github.com/faustbrian/go-rate-limit/v4/adapters/http.
 
 The middleware is synchronous and borrows callbacks, service and handler.
 Callbacks may block or panic and must support concurrent requests. Proxy trust
@@ -764,10 +764,10 @@ type Options struct {
 }
     Options configures strict inbound HTTP admission.
 
-package ratelimitslog // import "github.com/faustbrian/go-rate-limit/v3/adapters/slog"
+package ratelimitslog // import "github.com/faustbrian/go-rate-limit/v4/adapters/slog"
 
 Package ratelimitslog records bounded rate-limit observations with slog at
-github.com/faustbrian/go-rate-limit/v3/adapters/slog.
+github.com/faustbrian/go-rate-limit/v4/adapters/slog.
 
 The logger is borrowed and calls are synchronous with context.Background.
 Direct observation labels require caller validation; only error classification
@@ -799,10 +799,10 @@ type Options struct {
 }
     Options configures structured observation logging.
 
-package ratelimitauthentication // import "github.com/faustbrian/go-rate-limit/v3/adapters/authentication"
+package ratelimitauthentication // import "github.com/faustbrian/go-rate-limit/v4/adapters/authentication"
 
 Package ratelimitauthentication derives strict rate-limit keys at
-github.com/faustbrian/go-rate-limit/v3/adapters/authentication.
+github.com/faustbrian/go-rate-limit/v4/adapters/authentication.
 
 Key snapshots Subject once after nil validation. It does not perform
 authentication, establish tenant membership or prevent guesses of low-entropy
@@ -826,10 +826,10 @@ type Principal interface {
 }
     Principal is the narrow identity contract required for key derivation.
 
-package ratelimitqueue // import "github.com/faustbrian/go-rate-limit/v3/adapters/queue"
+package ratelimitqueue // import "github.com/faustbrian/go-rate-limit/v4/adapters/queue"
 
 Package ratelimitqueue provides strict queue admission middleware at
-github.com/faustbrian/go-rate-limit/v3/adapters/queue.
+github.com/faustbrian/go-rate-limit/v4/adapters/queue.
 
 Deferral is a signal, not scheduling or acknowledgement. Callbacks run
 synchronously in Subject/Cost/Now order and the downstream handler runs only
@@ -920,10 +920,10 @@ func ByQueueAndTenant() SubjectFunc
     unambiguous even with colons. Empty parts fail; NewKey later enforces size.
     This does not authenticate tenant membership.
 
-package ratelimitotel // import "github.com/faustbrian/go-rate-limit/v3/adapters/otel"
+package ratelimitotel // import "github.com/faustbrian/go-rate-limit/v4/adapters/otel"
 
 Package ratelimitotel records bounded rate-limit metrics with OpenTelemetry at
-github.com/faustbrian/go-rate-limit/v3/adapters/otel.
+github.com/faustbrian/go-rate-limit/v4/adapters/otel.
 
 Instrument creation and recording are synchronous; no exporter, global provider
 or shutdown is owned. Direct observations can contain arbitrary labels and are
@@ -954,7 +954,7 @@ type Options struct {
 }
     Options configures OpenTelemetry metric instruments.
 
-package memory // import "github.com/faustbrian/go-rate-limit/v3/memory"
+package memory // import "github.com/faustbrian/go-rate-limit/v4/memory"
 
 Package memory provides bounded, sharded, process-local admission state.
 
@@ -1048,170 +1048,7 @@ func (store *Store) Sweep(now time.Time, idleFor time.Duration) (int, error)
     callers own scheduling and clock choice, and Close makes subsequent sweeps
     fail.
 
-package postgres // import "github.com/faustbrian/go-rate-limit/v3/postgres"
-
-Package postgres provides transactional admission backed by PostgreSQL and
-pgx. It is intended for coordination-heavy workloads, not as the default
-high-throughput backend.
-
-Pools and migration application are caller-owned. Startup checks establish table
-existence only. Strict operations declare commit/rollback ambiguity and use a
-detached rollback deadline starting when the transaction is acquired. Legacy
-methods retain released outcome and cleanup behavior. Deployment authority,
-replication durability and cleanup scheduling are outside the store.
-
-CONSTANTS
-
-const (
-	// MaxCleanupBatch bounds rows locked and returned by one cleanup statement.
-	MaxCleanupBatch = 10_000
-)
-
-FUNCTIONS
-
-func GoMigration() (migrations.Migration, error)
-    GoMigration adapts the hand-maintained SchemaMigration to migrations/v4
-    with default transaction mode. It does not apply SQL or open a connection;
-    the application owns migration installation and destructive Down use.
-
-
-TYPES
-
-type ClockPolicy uint8
-    ClockPolicy selects the authoritative time source for transactions.
-
-const (
-	// ClientClock uses Request.Now and clamps rollback per key.
-	ClientClock ClockPolicy = iota
-	// ServerClock uses PostgreSQL clock_timestamp in the locked transaction.
-	ServerClock
-)
-type Migration struct {
-	// Version is the migrations version.
-	Version uint
-	// Name is the stable migration name.
-	Name string
-	// Up creates indexed rate-limit state storage.
-	Up string
-	// Down removes package-owned state storage.
-	Down string
-}
-    Migration is the portable SQL definition owned by this package.
-
-func AtomicSchemaMigration() Migration
-    AtomicSchemaMigration is additive migration 2 for strict atomic commands.
-    Install it after SchemaMigration. Original command digests and receipts
-    are retained indefinitely: deleting them would permit a delayed retry to
-    debit again. Retention/archival must preserve a terminal command tombstone;
-    this package never expires or automatically cleans these command records.
-
-func SchemaMigration() Migration
-    SchemaMigration returns the package-owned PostgreSQL schema migration.
-
-type Options struct {
-	// Timeout bounds each admission and lease operation; checks and cleanup use the caller context.
-	Timeout time.Duration
-	// LockTimeout bounds PostgreSQL lock acquisition; nonpositive uses Timeout.
-	// Strict setup rounds positive sub-millisecond values up to one millisecond.
-	LockTimeout time.Duration
-	// Clock selects client or PostgreSQL server time.
-	Clock ClockPolicy
-}
-    Options configures transaction deadlines, lock waits, and clock authority.
-
-type Store struct {
-	// Has unexported fields.
-}
-    Store performs locked PostgreSQL transactions through a borrowed pool.
-    Construct it before use; no pool close, background cleanup or migration
-    application is owned. Strict methods require a strict constructor; released
-    methods retain legacy error normalization and unbounded detached rollback.
-
-func New(pool *pgxpool.Pool, options Options) (*Store, error)
-    New constructs a Store without checking whether its migration is installed.
-    The pool is borrowed and never closed; concurrent calls rely on pool safety.
-
-func NewStrict(pool *pgxpool.Pool, options StrictOptions) (*Store, error)
-    NewStrict constructs a strict Store without checking its schema.
-
-func Open(ctx context.Context, pool *pgxpool.Pool, options Options) (*Store, error)
-    Open constructs a Store and verifies the package-owned table exists.
-
-func OpenStrict(ctx context.Context, pool *pgxpool.Pool, options StrictOptions) (*Store, error)
-    OpenStrict constructs a strict Store and checks table existence with the
-    caller context. It leaves the borrowed pool open even on failure; this is
-    not verification of the complete schema or application of a migration.
-
-func (store *Store) Acquire(ctx context.Context, request ratelimit.LeaseRequest) (ratelimit.Lease, ratelimit.Decision, error)
-    Acquire transactionally obtains a weighted distributed concurrency lease.
-
-func (store *Store) AcquireStrict(ctx context.Context, request ratelimit.LeaseRequest) (ratelimit.Lease, ratelimit.Decision, error)
-    AcquireStrict obtains one lease with explicit transaction outcomes.
-
-func (store *Store) Admit(ctx context.Context, request ratelimit.Request) (ratelimit.Decision, error)
-    Admit evaluates one non-concurrency request in a locked transaction.
-
-func (store *Store) AdmitAtomicStrict(ctx context.Context, request ratelimit.AtomicBatchRequest) (ratelimit.AtomicBatchDecision, error)
-    AdmitAtomicStrict admits every input bucket or none in one primary database
-    transaction. It requires NewStrict/OpenStrict and AtomicSchemaMigration.
-    Stable commands bind complete ordered policy/key/cost intent and clock
-    profile, not retry Now. Matching retries return the original committed
-    or rejected receipt; changed intent returns ErrInvalidRequest without
-    another debit. Commands are deployment-wide, caller-authorized correlation,
-    not credentials. ServerClock observes once after all locks; ClientClock
-    is intended only for trusted callers. Neither command nor original keys
-    are stored in plaintext. A lost commit acknowledgement grants no admission
-    and returns UnknownOutcome; reconcile by resubmitting the same original
-    command and intent, never a new ID. Pool ownership remains with the caller.
-    No automatic retry or fail-open path.
-
-func (store *Store) AdmitStrict(ctx context.Context, request ratelimit.Request) (ratelimit.Decision, error)
-    AdmitStrict evaluates under a per-key advisory transaction lock and row
-    lock. Options.Timeout bounds operational calls. Begin/commit failure may be
-    unknown; every owned non-commit exit rolls back synchronously, and rollback
-    failure replaces a known failure with unknown. The borrowed pool remains
-    caller-owned.
-
-func (store *Store) Check(ctx context.Context) error
-    Check verifies that rate_limit_states resolves via to_regclass. It does
-    not verify column/index definitions or migration contents. It uses the
-    caller context directly, not Options.Timeout; migration application is
-    caller-owned.
-
-func (store *Store) CheckStrict(ctx context.Context) error
-    CheckStrict verifies table existence without mutation under the caller
-    context, not Options.Timeout. It does not authenticate schema definitions.
-
-func (store *Store) Cleanup(ctx context.Context, batch int) (int64, error)
-    Cleanup deletes at most batch expired states using SKIP LOCKED. It uses the
-    caller context directly and owns no scheduling; removal permits fresh state
-    on later admission. batch must be in 1..MaxCleanupBatch.
-
-func (store *Store) CleanupStrict(ctx context.Context, batch int) (int64, error)
-    CleanupStrict deletes at most MaxCleanupBatch expired rows under the
-    caller context, without Options.Timeout or detached rollback. Failure after
-    statement dispatch is unknown because rows may already have been removed.
-
-func (store *Store) Name() string
-    Name returns the stable backend identifier.
-
-func (store *Store) Release(ctx context.Context, lease ratelimit.Lease) error
-    Release transactionally verifies and relinquishes an owned lease.
-
-func (store *Store) ReleaseStrict(ctx context.Context, lease ratelimit.Lease) error
-    ReleaseStrict releases one lease with explicit transaction outcomes.
-
-type StrictOptions struct {
-	Options
-	// RollbackTimeout is a positive budget starting at transaction ownership,
-	// not a fresh duration when rollback starts. Cleanup detaches cancellation
-	// while retaining context values; callers must provision enough total time.
-	RollbackTimeout time.Duration
-}
-    StrictOptions configures strict PostgreSQL operations and owned rollback
-    cleanup.
-
-package ratelimitrpc // import "github.com/faustbrian/go-rate-limit/v3/ratelimitrpc"
+package ratelimitrpc // import "github.com/faustbrian/go-rate-limit/v4/ratelimitrpc"
 
 Package ratelimitrpc provides transport-neutral JSON-RPC admission middleware
 for global, principal, method, tenant, and custom subjects.
@@ -1325,7 +1162,7 @@ func Principal() SubjectFunc
 func Tenant() SubjectFunc
     Tenant returns a subject function using Call.Tenant.
 
-package ratelimittest // import "github.com/faustbrian/go-rate-limit/v3/ratelimittest"
+package ratelimittest // import "github.com/faustbrian/go-rate-limit/v4/ratelimittest"
 
 Package ratelimittest provides deterministic clocks, rational reference models,
 fixtures, and reusable cross-backend conformance tests.
@@ -1420,97 +1257,3 @@ func (reference *Reference) Release(ctx context.Context, lease ratelimit.Lease) 
 
 func (reference *Reference) ReleaseStrict(ctx context.Context, lease ratelimit.Lease) error
     ReleaseStrict releases one lease with context-aware lock acquisition.
-
-package valkey // import "github.com/faustbrian/go-rate-limit/v3/valkey"
-
-Package valkey provides atomic distributed admission backed by native Valkey.
-Keys use one opaque hash tag, scripts are versioned, and state has bounded TTL.
-
-The client is borrowed. Startup checks observe Valkey 9+ and noeviction once;
-operators own ongoing configuration and replication durability. Lua executes
-on one authoritative key/slot; script atomic execution is not rollback after
-a runtime error. Strict transport/reply ambiguity never proves safe retry.
-Released methods retain legacy revision and error-normalization behavior.
-
-CONSTANTS
-
-const MaxPrefixBytes = 64
-    MaxPrefixBytes bounds the operator-controlled portion of persisted keys.
-
-
-TYPES
-
-type ClockPolicy uint8
-    ClockPolicy selects the authoritative time source for state transitions.
-
-const (
-	// ClientClock uses Request.Now and clamps rollback per key.
-	ClientClock ClockPolicy = iota
-	// ServerClock uses Valkey's TIME result inside the atomic script.
-	ServerClock
-)
-type Options struct {
-	// Prefix namespaces keys and must contain no spaces or hash-tag characters.
-	Prefix string
-	// Timeout bounds each admission and lease operation; checks use the caller context.
-	Timeout time.Duration
-	// Clock selects client or server time.
-	Clock ClockPolicy
-}
-    Options configures Valkey key names, deadlines, and clock authority.
-
-type Store struct {
-	// Has unexported fields.
-}
-    Store executes per-key Lua operations against a borrowed native Valkey
-    client. Use a constructor; do not copy internal configuration after use.
-    Atomicity is on the selected server, not a durability or replica guarantee.
-    The store never closes the client or owns application retry orchestration.
-
-func New(client valkeygo.Client, options Options) (*Store, error)
-    New constructs a Store without performing network startup checks.
-
-func NewStrict(client valkeygo.Client, options Options) (*Store, error)
-    NewStrict rejects nil and typed-nil clients without performing a command.
-    It borrows the client; subsequent client method panics are not recovered.
-
-func Open(ctx context.Context, client valkeygo.Client, options Options) (*Store, error)
-    Open constructs a Store and verifies Valkey version and eviction policy.
-
-func OpenStrict(ctx context.Context, client valkeygo.Client, options Options) (*Store, error)
-    OpenStrict performs a caller-context-bounded version/noeviction startup
-    check. The client stays open on failure; successful checks are an
-    observation at startup, not continuous verification of failover or
-    configuration.
-
-func (store *Store) Acquire(ctx context.Context, request ratelimit.LeaseRequest) (ratelimit.Lease, ratelimit.Decision, error)
-    Acquire atomically obtains a weighted distributed concurrency lease.
-
-func (store *Store) AcquireStrict(ctx context.Context, request ratelimit.LeaseRequest) (ratelimit.Lease, ratelimit.Decision, error)
-    AcquireStrict obtains one lease with explicit Lua dispatch outcomes.
-
-func (store *Store) Admit(ctx context.Context, request ratelimit.Request) (ratelimit.Decision, error)
-    Admit evaluates one non-concurrency request in an atomic Lua script.
-
-func (store *Store) AdmitStrict(ctx context.Context, request ratelimit.Request) (ratelimit.Decision, error)
-    AdmitStrict executes one bounded Lua command after local/context validation.
-    Transport errors after dispatch and malformed replies are unknown, since a
-    mutation may have occurred. A known script reply uses the server-selected
-    effective time; it need not be later than the caller clock.
-
-func (store *Store) Check(ctx context.Context) error
-    Check requires Valkey 9 or newer and observes noeviction with the caller
-    context, not Options.Timeout. It does not keep watching configuration or
-    establish failover durability. Client lifetime remains caller-owned.
-
-func (store *Store) CheckStrict(ctx context.Context) error
-    CheckStrict verifies Valkey version and eviction policy without mutation.
-
-func (store *Store) Name() string
-    Name returns the stable backend identifier.
-
-func (store *Store) Release(ctx context.Context, lease ratelimit.Lease) error
-    Release atomically verifies and relinquishes an owned lease.
-
-func (store *Store) ReleaseStrict(ctx context.Context, lease ratelimit.Lease) error
-    ReleaseStrict releases one lease with explicit Lua dispatch outcomes.

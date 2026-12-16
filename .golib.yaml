@@ -29,10 +29,18 @@ api:
         - ./adapters/queue
         - ./adapters/otel
         - ./memory
-        - ./postgres
         - ./ratelimitrpc
         - ./ratelimittest
-        - ./valkey
+    - module: postgres
+      mode: go-doc
+      path: postgres/api/baseline.txt
+      packages:
+        - .
+    - module: valkey
+      mode: go-doc
+      path: valkey/api/baseline.txt
+      packages:
+        - .
 
 operations:
   # Cancellation must leave admission/lease state and the lock owner intact.
@@ -52,12 +60,21 @@ operations:
         makefile: verification/package.mk
         target: docs
         timeout: 20m
-  - module: .
+  - module: postgres
     gate: test
     steps:
-      - type: make
-        makefile: verification/package.mk
-        target: integration
+      - type: go-test
+        packages: [.]
+        race: true
+        count: 1
+        timeout: 20m
+  - module: valkey
+    gate: test
+    steps:
+      - type: go-test
+        packages: [.]
+        race: true
+        count: 1
         timeout: 20m
   - module: .
     gate: fuzz
@@ -68,23 +85,8 @@ operations:
         budget: 100x
         timeout: 2m
       - type: go-test
-        packages: [./postgres]
-        fuzz: '^FuzzDecodeStateNeverPanics$'
-        budget: 100x
-        timeout: 2m
-      - type: go-test
-        packages: [./postgres]
-        fuzz: '^FuzzDecodeAtomicReceiptNeverGrantsCorruptAdmission$'
-        budget: 100x
-        timeout: 2m
-      - type: go-test
         packages: [./adapters/http]
         fuzz: '^FuzzClientIPNeverPanics$'
-        budget: 100x
-        timeout: 2m
-      - type: go-test
-        packages: [./valkey]
-        fuzz: '^FuzzDecodeDecisionNeverPanics$'
         budget: 100x
         timeout: 2m
   - module: .
@@ -94,3 +96,24 @@ operations:
         makefile: verification/package.mk
         target: benchmark
         timeout: 20m
+  - module: postgres
+    gate: fuzz
+    steps:
+      - type: go-test
+        packages: [.]
+        fuzz: '^FuzzDecodeStateNeverPanics$'
+        budget: 100x
+        timeout: 2m
+      - type: go-test
+        packages: [.]
+        fuzz: '^FuzzDecodeAtomicReceiptNeverGrantsCorruptAdmission$'
+        budget: 100x
+        timeout: 2m
+  - module: valkey
+    gate: fuzz
+    steps:
+      - type: go-test
+        packages: [.]
+        fuzz: '^FuzzDecodeDecisionNeverPanics$'
+        budget: 100x
+        timeout: 2m

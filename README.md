@@ -4,7 +4,7 @@
 [![CodeQL](https://img.shields.io/badge/CodeQL-required-blue)](https://github.com/faustbrian/go-rate-limit/actions/workflows/ci.yml)
 [![Mutation](https://img.shields.io/badge/mutation-local_and_scheduled-blue)](CONTRIBUTING.md#verification)
 [![Documentation](https://img.shields.io/badge/docs-structural_checks_in_CI-blue)](docs/)
-[![Go Reference](https://pkg.go.dev/badge/github.com/faustbrian/go-rate-limit/v3.svg)](https://pkg.go.dev/github.com/faustbrian/go-rate-limit/v3)
+[![Go Reference](https://pkg.go.dev/badge/github.com/faustbrian/go-rate-limit/v4.svg)](https://pkg.go.dev/github.com/faustbrian/go-rate-limit/v4)
 [![Release](https://img.shields.io/github/v/release/faustbrian/go-rate-limit?sort=semver)](https://github.com/faustbrian/go-rate-limit/releases)
 [![Go](https://img.shields.io/badge/go-1.27.0-00ADD8?logo=go)](https://go.dev/)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
@@ -17,9 +17,10 @@ PostgreSQL backends.
 The module lifecycle is **active** and its API maturity is **stable**. Go
 1.27.0 remains the minimum supported Go version. CI uses the patched Go
 1.27.3 runtime; applications should use the latest supported Go security patch.
-The module path is `github.com/faustbrian/go-rate-limit/v3`. The PostgreSQL
-`GoMigration` adapter returns a `go-migrations/v4` migration with an unchanged
-checksum; runners moving from go-migrations v2 must first complete the
+The module path is `github.com/faustbrian/go-rate-limit/v4`. The PostgreSQL
+`GoMigration` adapter returns a `go-migrations/v5` migration with the same
+checksum as every earlier release, so ledgers written through go-migrations v4
+stay valid; runners still on go-migrations v2 must first complete the
 [ledger name upgrade](https://github.com/faustbrian/go-migrations/blob/v4.0.0/docs/operations.md#ledger-name-upgrade).
 
 This library owns inbound request, RPC, queue-admission, and application
@@ -48,8 +49,8 @@ import (
 	"log"
 	"time"
 
-	ratelimit "github.com/faustbrian/go-rate-limit/v3"
-	"github.com/faustbrian/go-rate-limit/v3/memory"
+	ratelimit "github.com/faustbrian/go-rate-limit/v4"
+	"github.com/faustbrian/go-rate-limit/v4/memory"
 )
 
 func main() {
@@ -95,9 +96,9 @@ import (
 	"log"
 	"net/http"
 
-	ratelimit "github.com/faustbrian/go-rate-limit/v3"
-	ratelimithttp "github.com/faustbrian/go-rate-limit/v3/adapters/http"
-	"github.com/faustbrian/go-rate-limit/v3/memory"
+	ratelimit "github.com/faustbrian/go-rate-limit/v4"
+	ratelimithttp "github.com/faustbrian/go-rate-limit/v4/adapters/http"
+	"github.com/faustbrian/go-rate-limit/v4/memory"
 )
 
 func main() {
@@ -135,6 +136,9 @@ cluster-wide limit.
 
 ## Five-minute Valkey quickstart
 
+The Valkey backend is its own module, so install it beside the root:
+`go get github.com/faustbrian/go-rate-limit/valkey/v4`.
+
     client, _ := valkeygo.NewClient(valkeygo.ClientOption{
         InitAddress: []string{"127.0.0.1:6379"},
     })
@@ -154,13 +158,18 @@ from NOSCRIPT through valkey-go, and state has a bounded TTL.
 
 - Root: policy, request, decision, error, batch, service, and lease contracts.
 - memory: bounded sharded process-local backend.
-- valkey: native valkey-go scripts and cluster-safe keys.
-- postgres: native pgx transactions, cleanup, and migrations ownership.
+- valkey (`github.com/faustbrian/go-rate-limit/valkey/v4`, nested module):
+  native valkey-go scripts and cluster-safe keys.
+- postgres (`github.com/faustbrian/go-rate-limit/postgres/v4`, nested module):
+  native pgx transactions, cleanup, and migrations ownership.
 - adapters/http and adapters/queue: strict inbound adapters; ratelimitrpc
   remains the supported JSON-RPC integration.
 - adapters/authentication: strict authentication-compatible principal adapter.
 - adapters/slog and adapters/otel: bounded slog and OpenTelemetry observations.
 - ratelimittest: deterministic clocks, reference models, and conformance.
+
+The root module requires neither pgx, valkey-go nor go-migrations; only an
+application that imports a backend module pulls its driver.
 
 ## Documentation
 

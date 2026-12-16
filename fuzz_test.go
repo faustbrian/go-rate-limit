@@ -3,7 +3,7 @@ package ratelimit_test
 import (
 	"testing"
 
-	ratelimit "github.com/faustbrian/go-rate-limit/v3"
+	ratelimit "github.com/faustbrian/go-rate-limit/v4"
 )
 
 func FuzzNewKeyNeverLeaksHashedSubject(f *testing.F) {

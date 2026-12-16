@@ -3,7 +3,7 @@
 [Documentation index](README.md)
 
 New callers use
-`github.com/faustbrian/go-rate-limit/v3/adapters/authentication`. Its `Key`
+`github.com/faustbrian/go-rate-limit/v4/adapters/authentication`. Its `Key`
 helper depends only on:
 
     interface { Subject() string }
