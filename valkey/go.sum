@@ -1,7 +1,7 @@
 github.com/cespare/xxhash/v2 v2.3.0 h1:UL815xU9SqsFlibzuggzjXhog7bL6oX9BbNZnL2UFvs=
 github.com/cespare/xxhash/v2 v2.3.0/go.mod h1:VGX0DQ3Q6kWi7AoAeZDth3/j3BFtOZR5XLFGgcrjCOs=
-github.com/faustbrian/go-rate-limit/v4 v4.0.0-20261216020509-959f495e3072 h1:uui3pVQqZNqCaX9z8/X7DK7ELJQhkFoQRSZXErKb99s=
-github.com/faustbrian/go-rate-limit/v4 v4.0.0-20261216020509-959f495e3072/go.mod h1:xJGhckSOiVSmVCgA3cz0OgHNHbsf3Az1nrShiyGk1uo=
+github.com/faustbrian/go-rate-limit/v4 v4.0.0 h1:A3v5W3VH4Au6WvQvrKbmOegyJl9kcbLf2tgShD34JJ4=
+github.com/faustbrian/go-rate-limit/v4 v4.0.0/go.mod h1:xJGhckSOiVSmVCgA3cz0OgHNHbsf3Az1nrShiyGk1uo=
 github.com/go-logr/logr v1.4.4 h1:tG4xh9yMsRCAiodLVTxyrkzSZ9+o0L1Kg/+cPVcbP/8=
 github.com/go-logr/logr v1.4.4/go.mod h1:9T104GzyrTigFIr8wt5mBrctHMim0Nb2HLGrmQ40KvY=
 github.com/go-logr/stdr v1.2.2 h1:hSWxHoqTgW2S2qGc0LTAI563KZ5YKYRhT3MFKZMbjag=
