@@ -2,38 +2,43 @@
 # Runs this repository's checks for every Go module in it. CI runs the same
 # script, so a local run reproduces CI apart from service containers.
 #
-#   scripts/check.sh            vet, tests, lint and vulnerability scan
-#   scripts/check.sh test       one step only: vet, test, lint, vuln or gosec
+#   scripts/check.sh            vet, tests, lint, vulnerability and gosec scans
+#   scripts/check.sh test       one step only: build, vet, test, lint, vuln or gosec
 #   API_BASE=<commit> scripts/check.sh api
 #                               fail on incompatible API changes since <commit>
 #
-# Every module except tools/ is checked through a temporary go.work, so a
-# nested module builds against the root module at this commit rather than the
-# version pinned in its go.mod. Tool versions come from tools/go.mod.
+# Modules are the tracked go.mod files outside tools/. build, vet and test run
+# through a temporary go.work, so a nested module builds against the root
+# module at this commit. lint, vuln, gosec and api check each module on its
+# own, against the versions pinned in its go.mod. Tool versions come from
+# tools/go.mod.
 #
-# Per-module settings (edit to suit this repository):
-#   RACE_MODULES  modules whose tests run with -race ("." is the root)
+# Per-module settings ("all" means every module; "." is the root):
+#   RACE_MODULES  modules whose tests run with -race
 #   GOSEC_MODULES modules that must pass gosec
 #   API_MODULES   modules whose exported API must stay compatible
 #   TEST_TAGS     build tags for go vet and go test, e.g. "integration"
 set -euo pipefail
 
-RACE_MODULES=(. postgres valkey)
-GOSEC_MODULES=(. postgres valkey)
-API_MODULES=(. postgres valkey)
+RACE_MODULES=(all)
+GOSEC_MODULES=(all)
+API_MODULES=(all)
 TEST_TAGS=""
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$root"
 # go tool -modfile cannot run in workspace mode, so tools see each module alone.
 tool() { GOWORK=off go tool -modfile="$root/tools/go.mod" "$@"; }
-contains() { local item="$1"; shift; for entry in "$@"; do [[ "$entry" == "$item" ]] && return 0; done; return 1; }
+selected() {
+  local item="$1"; shift
+  for entry in "$@"; do [[ "$entry" == all || "$entry" == "$item" ]] && return 0; done
+  return 1
+}
 
 modules=()
-while IFS= read -r module; do modules+=("$module"); done < <(
-  find . -name go.mod -not -path './tools/*' -not -path '*/testdata/*' -not -path './.git/*' -exec dirname {} \; |
-    sed 's|^\./||' | sort
-)
+while IFS= read -r file; do
+  modules+=("$(dirname "$file")")
+done < <(git ls-files -- '*go.mod' ':!:tools/go.mod' ':!:**/testdata/**' | sort)
 
 work="$(mktemp -d)"
 trap 'git worktree remove --force "$work/base" 2>/dev/null || true; rm -rf "$work"' EXIT
@@ -45,18 +50,24 @@ steps=("${@:-vet test lint vuln gosec}")
 read -r -a steps <<<"${steps[*]}"
 tags=()
 [[ -n "$TEST_TAGS" ]] && tags=(-tags="$TEST_TAGS")
+# CI always runs the tests; locally, unchanged packages may come from the cache.
+count=()
+[[ -n "${CI:-}" ]] && count=(-count=1)
 
 for module in "${modules[@]}"; do
   for step in "${steps[@]}"; do
     case "$step" in
+      build)
+        echo "== $module: go build"
+        (cd "$module" && go build ${tags[@]+"${tags[@]}"} ./...) ;;
       vet)
         echo "== $module: go vet"
         (cd "$module" && go vet ${tags[@]+"${tags[@]}"} ./...) ;;
       test)
         race=()
-        contains "$module" ${RACE_MODULES[@]+"${RACE_MODULES[@]}"} && race=(-race)
-        echo "== $module: go test ${race[*]}"
-        (cd "$module" && go test ${tags[@]+"${tags[@]}"} ${race[@]+"${race[@]}"} ./...) ;;
+        selected "$module" ${RACE_MODULES[@]+"${RACE_MODULES[@]}"} && race=(-race)
+        echo "== $module: go test ${race[@]+"${race[@]}"}"
+        (cd "$module" && go test ${tags[@]+"${tags[@]}"} ${race[@]+"${race[@]}"} ${count[@]+"${count[@]}"} ./...) ;;
       lint)
         echo "== $module: glippy"
         # glippy reads contract files relative to the module, so a module's
@@ -71,11 +82,19 @@ for module in "${modules[@]}"; do
         echo "== $module: govulncheck"
         (cd "$module" && tool govulncheck ./...) ;;
       gosec)
-        contains "$module" ${GOSEC_MODULES[@]+"${GOSEC_MODULES[@]}"} || continue
+        selected "$module" ${GOSEC_MODULES[@]+"${GOSEC_MODULES[@]}"} || continue
         echo "== $module: gosec"
-        (cd "$module" && tool gosec -quiet -exclude-generated ./...) ;;
+        # Pass the module's own package directories, so gosec does not wander
+        # into nested modules or testdata. Every #nosec must name its rules and
+        # give a reason.
+        (
+          cd "$module"
+          packages=()
+          while IFS= read -r dir; do packages+=("$dir"); done < <(GOWORK=off go list -f '{{.Dir}}' ./...)
+          tool gosec -nosec-require-rules -nosec-require-justification -exclude-generated "${packages[@]}"
+        ) ;;
       api)
-        contains "$module" ${API_MODULES[@]+"${API_MODULES[@]}"} || continue
+        selected "$module" ${API_MODULES[@]+"${API_MODULES[@]}"} || continue
         : "${API_BASE:?set API_BASE to the commit to compare against}"
         [[ -d "$work/base" ]] || git worktree add --quiet --detach "$work/base" "$API_BASE"
         [[ -f "$work/base/$module/go.mod" ]] || { echo "== $module: new since $API_BASE, no API to compare"; continue; }
@@ -86,7 +105,7 @@ for module in "${modules[@]}"; do
         changes="$(cd "$module" && tool apidiff -m -incompatible "$export_file" "$path")"
         if [[ -n "$changes" ]]; then
           echo "$changes"
-          echo "$module: incompatible API changes" >&2
+          echo "$module: incompatible API changes; title the pull request with \"!:\" for a planned major version" >&2
           exit 1
         fi ;;
       *)

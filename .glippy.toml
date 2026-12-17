@@ -2,7 +2,7 @@
 # glippy version pinned in tools/go.mod. Each module may keep a
 # .glippy-baseline.json of accepted existing findings; new findings fail.
 # Regenerate a module's baseline from its directory with:
-#   go tool -modfile=<repo>/tools/go.mod glippy lint --config=<repo>/.glippy.toml --generate-baseline=.glippy-baseline.json ./...
+#   GOWORK=off go tool -modfile=<repo>/tools/go.mod glippy lint --config=<repo>/.glippy.toml --generate-baseline=.glippy-baseline.json ./...
 
 version = 1
 

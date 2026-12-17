@@ -2,7 +2,6 @@
 
 [![CI](https://github.com/faustbrian/go-rate-limit/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/faustbrian/go-rate-limit/actions/workflows/ci.yml)
 [![CodeQL](https://img.shields.io/badge/CodeQL-required-blue)](https://github.com/faustbrian/go-rate-limit/actions/workflows/ci.yml)
-[![Mutation](https://img.shields.io/badge/mutation-local_and_scheduled-blue)](CONTRIBUTING.md#verification)
 [![Documentation](https://img.shields.io/badge/docs-structural_checks_in_CI-blue)](docs/)
 [![Go Reference](https://pkg.go.dev/badge/github.com/faustbrian/go-rate-limit/v4.svg)](https://pkg.go.dev/github.com/faustbrian/go-rate-limit/v4)
 [![Release](https://img.shields.io/github/v/release/faustbrian/go-rate-limit?sort=semver)](https://github.com/faustbrian/go-rate-limit/releases)

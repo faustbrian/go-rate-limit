@@ -1,5 +1,5 @@
 // Development tools for this repository. Not part of the published module;
-// run them with: go tool -modfile=tools/go.mod <name>
+// run them with: GOWORK=off go tool -modfile=tools/go.mod <name>
 module github.com/faustbrian/go-rate-limit/tools
 
 go 1.27.0

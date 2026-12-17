@@ -1,7 +1,7 @@
 # Secret-scan rules for this repository, run in CI with the gitleaks version
 # pinned in tools/go.mod. Reviewed false positives go in .gitleaksignore as
 # exact fingerprints; print them with:
-#   go tool -modfile=tools/go.mod gitleaks git --config=.gitleaks.toml --report-format=json --report-path=- | jq -r '.[].Fingerprint'
+#   GOWORK=off go tool -modfile=tools/go.mod gitleaks git --config=.gitleaks.toml --report-format=json --report-path=- | jq -r '.[].Fingerprint'
 title = "secret scanning"
 
 [extend]
