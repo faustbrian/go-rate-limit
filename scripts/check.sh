@@ -38,7 +38,8 @@ selected() {
 modules=()
 while IFS= read -r file; do
   modules+=("$(dirname "$file")")
-done < <(git ls-files -- '*go.mod' ':!:tools/go.mod' ':!:**/testdata/**' | sort)
+done < <(git ls-files -- '*go.mod' ':!:tools/go.mod' ':(exclude,glob)**/testdata/**' | sort)
+(( ${#modules[@]} )) || { echo "no Go modules found" >&2; exit 1; }
 
 work="$(mktemp -d)"
 trap 'git worktree remove --force "$work/base" 2>/dev/null || true; rm -rf "$work"' EXIT

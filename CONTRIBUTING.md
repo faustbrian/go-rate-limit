@@ -24,7 +24,7 @@ the affected stable decision entries, and complete the Specification Decisions
 section of the pull request template. An unresolved interpretation or stale
 source pin is release-blocking; peer behavior cannot silently select policy.
 
-Mutation is optional local or scheduled assurance, not a required PR status.
+Mutation testing is optional and local, not a required PR status.
 Confirmed behavioral and security defects still require a focused regression
 and repair; equivalent/invalid mutants retain reviewed narrow dispositions.
 

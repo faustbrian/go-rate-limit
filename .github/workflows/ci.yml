@@ -2,6 +2,7 @@ name: CI
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, edited]
   push:
     branches: [main]
   schedule:
@@ -83,8 +84,8 @@ jobs:
 
   api:
     # A pull request whose title marks a breaking change (for example
-    # "feat!: ...") skips the check, for a planned major version.
-    if: github.event_name == 'pull_request' && !contains(github.event.pull_request.title, '!:')
+    # "feat!: ...") skips the comparison, for a planned major version.
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -95,9 +96,15 @@ jobs:
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
           go-version-file: .go-version
-      - run: scripts/check.sh api
-        env:
+      - env:
           API_BASE: ${{ github.event.pull_request.base.sha }}
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          if [[ "$TITLE" =~ ^[a-z]+(\([^\)]*\))?!: ]]; then
+            echo "breaking change declared in the title; skipping the API comparison"
+            exit 0
+          fi
+          scripts/check.sh api
 
   dependency-review:
     if: github.event_name == 'pull_request'
