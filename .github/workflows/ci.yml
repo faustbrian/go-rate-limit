@@ -2,7 +2,6 @@ name: CI
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, edited]
   push:
     branches: [main]
   schedule:
@@ -84,7 +83,9 @@ jobs:
 
   api:
     # A pull request whose title marks a breaking change (for example
-    # "feat!: ...") skips the comparison, for a planned major version.
+    # "feat!: ...") skips the comparison, for a planned major version. The
+    # title is read when CI runs, so set it before pushing; editing it later
+    # takes effect on the next push.
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
