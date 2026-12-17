@@ -177,22 +177,15 @@ Start at [docs/README.md](docs/README.md). The API and adoption guides cover
 algorithms, consistency, failure behavior, transports, migrations, operations,
 security, performance, and troubleshooting.
 
-See the versioned [Golib ecosystem index](https://github.com/faustbrian/go-library-tools/blob/v1.8.4/docs/ecosystem/README.md)
-and [resilience package-family guidance](https://github.com/faustbrian/go-library-tools/blob/v1.8.4/docs/ecosystem/design-language.md#package-families-and-selection)
-for the shared design language this module follows.
-
 ## Local verification
 
     go test ./...
 
-With the qualified public verifier, `make check` and `make ci` select bounded
-local checks; `make check-full` preserves explicit full assurance. The manifest
-requires PostgreSQL and Valkey, so the service-aware Make route is distinct
-from Go tests that skip live backends without their environment variables.
+`scripts/check.sh` runs the same checks as CI. The live PostgreSQL and Valkey
+tests skip unless `POSTGRES_URL` and `VALKEY_ADDRESS` are set; CI provides both.
 
 No core admission call sleeps or retries. See [CONTRIBUTING.md](CONTRIBUTING.md#verification)
-for focused fuzzing, optional local mutation, disposable-service integration
-and release boundaries.
+for focused fuzzing and disposable-service integration.
 
 ## License
 
