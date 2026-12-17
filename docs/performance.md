@@ -8,7 +8,7 @@ coordination and must not be selected as the default without workload evidence.
 
 Run:
 
-    make benchmark
+    scripts/check-benchmarks.sh
 
 The suite reports allocations and throughput for hot-key contention,
 high-cardinality churn, batch sizes 1/16/64/256, and live backend round trips.
