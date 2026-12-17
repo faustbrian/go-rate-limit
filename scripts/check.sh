@@ -80,7 +80,7 @@ for module in "${modules[@]}"; do
         [[ -d "$work/base" ]] || git worktree add --quiet --detach "$work/base" "$API_BASE"
         [[ -f "$work/base/$module/go.mod" ]] || { echo "== $module: new since $API_BASE, no API to compare"; continue; }
         echo "== $module: apidiff against $API_BASE"
-        path="$(cd "$module" && go list -m)"
+        path="$(cd "$module" && GOWORK=off go list -m)"
         export_file="$work/api-${module//\//_}.export"
         (cd "$work/base/$module" && tool apidiff -m -w "$export_file" "$path")
         changes="$(cd "$module" && tool apidiff -m -incompatible "$export_file" "$path")"
